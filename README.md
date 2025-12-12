@@ -1,2 +1,3 @@
 # teamA_finalstage
 2025年12月10日作成finalstage用リポジトリ
+
