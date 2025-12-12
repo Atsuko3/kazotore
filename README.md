@@ -1,6 +1,26 @@
 # teamA_finalstage
 
-##　🚀環境構築
+## 📋 技術スタック
+
+### バックエンド
+- Python 3.9.25
+- FastAPI 0.104.1
+- uvicorn
+
+### フロントエンド
+- Next.js 16.0.8
+- TypeScript
+- Tailwind CSS
+
+### 開発ツール
+- Docker & Docker Compose
+- ESLint & Prettier（フロントエンド）
+- Black & Ruff（バックエンド）
+- husky & pre-commit（Git hooks）
+
+---
+
+##　 🚀環境構築
 
 ### 1.リポジトリのクローン
 ```bash
@@ -17,12 +37,6 @@ docker-compose up -d
 
 # 起動確認
 docker-compose ps
-
-# 期待される出力:
-# NAME         STATUS    PORTS
-# fastapi_app  Up        0.0.0.0:8000->8000/tcp
-# nextjs_app   Up        0.0.0.0:3000->3000/tcp
-# db           Up        0.0.0.0:3306->3306/tcp
 ```
 
 ---
