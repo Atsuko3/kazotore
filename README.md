@@ -20,7 +20,7 @@
 
 ---
 
-##　 🚀環境構築
+##　 🚀 環境構築
 
 ### 1.リポジトリのクローン
 ```bash
@@ -41,10 +41,10 @@ docker-compose ps
 
 ---
 
-### 3.動作確認
+### 3. 動作確認
 - バックエンド: http://localhost:8000 
 - フロントエンド: http://localhost:3000
-- データベース: http://localhost:3006
+- データベース: http://localhost:3306
 
 ---
 
@@ -63,7 +63,7 @@ npx prettier --version
 
 ---
 
-### 5.Git hooksをセットアップ
+### 5. Git hooksをセットアップ
  ```bash
 # huskyを初期化
 npx husky install
