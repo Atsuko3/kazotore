@@ -18,8 +18,6 @@
 - Black & Ruff（バックエンド）
 - husky & pre-commit（Git hooks）
 
-### 
-
 ---
 
 ## 🚀環境構築
