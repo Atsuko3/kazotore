@@ -1,43 +1,55 @@
-# Pythonが生成するキャッシュや一時ファイル
-**__pycache__/
-
-# pipでインストールされるパッケージ
-venv/
-env/
-.venv/
-
-# Jupyter Notebookのチェックポイント
-.ipynb_checkpoints/
-
-# ---- Web開発特有の設定 ----
-# 環境変数や秘密情報
-.env
-.env.local
-config.json  # 設定ファイル（必要なら手動管理）
-
-# ログファイル
-logs/
-*.log
-*.out
-
-# ---- フレームワークごとの設定 ----
-# Flaskのマイグレーションファイル（DBの変更管理）
-migrations/
-instance/
-
-# ---- ビルド & デプロイ関連 ----
-# Pythonパッケージ化時のビルドファイル
-dist/
-build/
-*.egg-info/
-
-# ---- IDE & エディタの設定 ----
-# VS Code
-.vscode/
-
-# JetBrains系（PyCharm, IntelliJ）
-.idea/
-
-# OS依存ファイル
+####################################
+# 共通（OS / エディタ）
+####################################
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+
+####################################
+# 環境変数
+####################################
+.env
+.env.*
+!.env.example
+
+####################################
+# Frontend（Node / Next.js）
+####################################
+node_modules/
+.next/
+out/
+dist/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+####################################
+# Backend（Python / FastAPI）
+####################################
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+venv/
+.env/
+
+####################################
+# Python tooling
+####################################
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+####################################
+# Docker / DB
+####################################
+*.log
+mysql_data/
+db_data/
+
