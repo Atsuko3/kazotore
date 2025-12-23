@@ -23,7 +23,7 @@ Base = declarative_base()
 def get_db():
     """
     データベースセッションを取得
-    FastAPI の Depends で使用
+    使い終わったらセッションを閉じる
     """
     db = SessionLocal()
     try:
