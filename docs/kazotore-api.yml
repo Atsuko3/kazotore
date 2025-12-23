@@ -1,0 +1,291 @@
+openapi: 3.0.3
+info:
+  title: かぞトレ API
+  version: 1.0.0
+  description: |
+    「かぞトレ」アプリで使用するAPIです。
+    家族・ユーザー・運動記録・ポイント集計を管理します。
+    認証は Firebase Authentication を利用し、Firebase ID Token を検証します。
+
+servers:
+  - url: https://api.example.com
+
+paths:
+  /api/families:
+    post:
+      summary: 家族を作成
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: マイファミリー
+      responses:
+        '200':
+          description: 作成成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: uuid-xxx
+                  name:
+                    type: string
+                    example: マイファミリー
+                  last_reset_at:
+                    type: string
+                    format: date-time
+                    example: 2025-12-01T10:00:00
+
+  /api/users:
+    post:
+      summary: 家族メンバー登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                family_id:
+                  type: string
+                  example: uuid-xxx
+                firebase_uid:
+                  type: string
+                  nullable: true
+                  example: firebase-uid-123
+                name:
+                  type: string
+                  example: お母さん
+                color:
+                  type: string
+                  example: '#F031FE'
+                birthday:
+                  type: string
+                  format: date
+                  example: '1990-01-01'
+      responses:
+        '200':
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: ユーザーを登録しました
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: user-uuid
+                      name:
+                        type: string
+                        example: お母さん
+
+  /api/activity-menus:
+    get:
+      summary: 運動メニュー一覧取得
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    point:
+                      type: integer
+                      example: 1
+                    menus:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            example: 1
+                          name:
+                            type: string
+                            example: 軽いストレッチ
+                          description:
+                            type: string
+                            example: 5分程度
+
+  /api/activities:
+    post:
+      summary: 運動記録を登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: string
+                  example: user-uuid
+                date:
+                  type: string
+                  format: date
+                  example: 2025-12-13
+                point:
+                  type: integer
+                  example: 8
+      responses:
+        '200':
+          description: 記録成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 記録しました
+                  current_total_point:
+                    type: integer
+                    example: 137
+                  achieved:
+                    type: boolean
+                    example: true
+
+    get:
+      summary: 日付別運動記録取得
+      parameters:
+        - in: query
+          name: family_id
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: month
+          schema:
+            type: string
+            example: 2025-12
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    date:
+                      type: string
+                      format: date
+                      example: 2025-12-01
+                    users:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            example: お母さん
+                          color:
+                            type: string
+                            example: '#F031FE'
+
+  /api/activities/{id}:
+    put:
+      summary: 運動記録を更新
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                point:
+                  type: integer
+                  example: 6
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 記録を更新しました
+                  current_total_point:
+                    type: integer
+                    example: 142
+                  achieved:
+                    type: boolean
+                    example: false
+
+    delete:
+      summary: 運動記録を削除
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 削除成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 記録を削除しました
+                  current_total_point:
+                    type: integer
+                    example: 130
+                  achieved:
+                    type: boolean
+                    example: false
+
+  /api/points:
+    get:
+      summary: 家族ポイント状況取得
+      parameters:
+        - in: query
+          name: family_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  current_point:
+                    type: integer
+                    example: 37
+                  target_point:
+                    type: integer
+                    example: 100
+                  last_reset_at:
+                    type: string
+                    format: date-time
+                    example: 2025-12-10T18:30:00
