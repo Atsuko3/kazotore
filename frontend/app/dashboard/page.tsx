@@ -3,13 +3,15 @@
 // app/dashboard/page.tsx
 import React from 'react';
 import Calendar from '@/components/calendar/Calendar';
+import AppShell from '@/components/common/AppShell';
 
 const DashboardPage: React.FC = () => {
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">カレンダー</h1>
-      <Calendar />
-    </div>
+    <AppShell>
+      <div className="p-4">
+        <Calendar />
+      </div>
+    </AppShell>
   );
 };
 

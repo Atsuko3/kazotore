@@ -37,6 +37,15 @@ body {
     padding-bottom: 30vw;
   }
 }
+.gmenu {
+  border-left: 1px solid #4b5563;
+  padding-left: 18px;
+}
+
+.gmenu:nth-child(1) {
+  border-left: none;
+  padding-left: 0;
+}
 
 /* FullCalendar 月表示用最低限スタイル */
 .fc {
