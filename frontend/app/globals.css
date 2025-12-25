@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --background: #ffffff;
@@ -23,4 +23,31 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* app/globals.css */
+
+/* FullCalendar 月表示用最低限スタイル */
+.fc {
+  font-family: system-ui, sans-serif;
+}
+
+.fc .fc-toolbar-title {
+  font-weight: bold;
+}
+
+.fc .fc-daygrid-day {
+  border: 1px solid #e5e7eb; /* Tailwindのgray-200相当 */
+}
+
+.fc .fc-daygrid-day-number {
+  font-weight: bold;
+}
+
+.fc .fc-daygrid-event {
+  background-color: #3b82f6; /* Tailwindのblue-500 */
+  color: white;
+  border-radius: 0.25rem; /* rounded */
+  padding: 2px 4px;
+  font-size: 0.75rem;
 }
