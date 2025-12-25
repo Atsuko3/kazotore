@@ -1,11 +1,11 @@
 //表（ポイント/メニュー名/説明）
 "use client";
 
-import type { ExerciseMenuByPoint } from "@/app/menu/page";
+import type { ActivityMenuByPoint } from "@/app/menu/page";
 
-export default function MenuList({ data }: { data: ExerciseMenuByPoint[] }) {
+export default function MenuList({ data }: { data: ActivityMenuByPoint[] }) {
   // point → menus の対応表（辞書）を作る
-  const menuMap = new Map<number, ExerciseMenuByPoint["menus"]>(
+  const menuMap = new Map<number, ActivityMenuByPoint["menus"]>(
     data.map((item) => [item.point, item.menus])
   );
 

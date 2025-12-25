@@ -1,22 +1,23 @@
 // UI-006：運動メニュー表示画面
 "use client";
 
+import { useEffect, useState } from "react";
 import MenuList from "@/components/menu/MenuList";
 
-// 型定義
-export type ExerciseMenuItem = {
+// 型定義→frontend/types/activity_menu.tsへ移動予定
+export type ActivityMenuItem = {
   id: number;
   name: string;
   description?: string | null;
 };
 
-export type ExerciseMenuByPoint = {
+export type ActivityMenuByPoint = {
   point: number;
-  menus: ExerciseMenuItem[];
+  menus: ActivityMenuItem[];
 };
 
 // ダミーデータ
-const dummyData: ExerciseMenuByPoint[] = [
+const dummyData: ActivityMenuByPoint[] = [
   {
     point: 1,
     menus: [
@@ -35,12 +36,37 @@ const dummyData: ExerciseMenuByPoint[] = [
   },
 ];
 
-export default function ExerciseMenuPage() {
+export default function ActivityMenuPage() {
+  const [data, setData] = useState<ActivityMenuByPoint[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchMenus = async () => {
+      try {
+        setError(null);
+
+        const res = await fetch("http://localhost:8000/api/activity-menus");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json: ActivityMenuByPoint[] = await res.json();
+        setData(json);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "unknown error");
+        setData(null);
+      }
+    };
+
+    fetchMenus();
+  }, []);
+
   return (
     <div style={{ padding: 16 }}>
       <h1>運動メニュー一覧</h1>
 
-      <MenuList data={dummyData} />
+      {error && <p style={{ color: "red" }}>エラー: {error}</p>}
+      {!error && data === null && <p>読み込み中...</p>}
+
+      {data && <MenuList data={data} />}
 
       {/* 説明（仮） */}
       <div style={{ marginTop: 16 }}>
