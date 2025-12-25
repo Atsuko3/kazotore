@@ -29,10 +29,10 @@ def initialize_firebase():
 
     try:
         # JSONファイルから認証情報を読み込む
-        cred = credentials.Certifcate(cred_path)
+        cred = credentials.Certificate(cred_path)
         print('認証情報の読み込み成功')
 
-        firebase_admin.intializa_app(cred)
+        firebase_admin.initialize_app(cred)
         print('FirebaseAdminSDK初期化完了')
 
         # Firebase初期化済みフラグ: True
