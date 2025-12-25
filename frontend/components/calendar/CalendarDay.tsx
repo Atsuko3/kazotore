@@ -15,20 +15,19 @@ type Props = {
 
 const CalendarDay = ({ date, users }: Props) => {
   return (
-    <div className="text-xs">
-      {/* 日付 */}
-      <div className="font-bold">{date}</div>
+    <div className="w-full text-xs p-1">
+      <div className="font-bold text-right">{date}</div>
 
-      {/* 家族の丸 */}
       <div className="flex flex-wrap gap-1 mt-1">
         {users.map((user) => (
-          <div
-            key={user.userId}
-            className="flex items-center gap-1 px-1 rounded text-white"
-            style={{ backgroundColor: user.color }}
-          >
-            <span className="text-[10px]">{user.name}</span>
-            <span className="text-[10px]">{user.point}pt</span>
+          <div key={user.userId} className="flex items-center gap-1">
+            {/* 色付き丸 */}
+            <span
+              className="w-3 h-3 rounded-full inline-block"
+              style={{ backgroundColor: user.color }}
+            />
+            {/* ポイント */}
+            <span className="text-[12px] mr-1">{user.point}pt</span>
           </div>
         ))}
       </div>

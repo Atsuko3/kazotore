@@ -2,25 +2,47 @@
 'use client';
 
 type Props = {
+  year: number;
+  month: number; // 1〜12
   onPrev: () => void;
   onNext: () => void;
-  onToday: () => void; // 今日ボタン
+  onToday: () => void;
 };
 
-const MonthSelector = ({ onPrev, onNext, onToday }: Props) => {
+const MonthSelector = ({ year, month, onPrev, onNext, onToday }: Props) => {
+  // 月番号 → 日本語表記
+  const monthName = `${month}月`;
+
   return (
-    <div className="flex justify-between items-center mb-2">
-      <button onClick={onPrev} className="px-2 py-1 border rounded">
-        ← 前の月
-      </button>
+    <div className="flex flex-col items-center mb-2">
+      {/* 年月表示 */}
+      <div className="text-lg font-bold mb-1">
+        {year}年 {monthName}
+      </div>
 
-      <button onClick={onToday} className="px-2 py-1 border rounded">
-        今日
-      </button>
+      {/* ボタン */}
+      <div className="flex justify-between w-full max-w-xs">
+        <button
+          onClick={onPrev}
+          className="px-2 py-1 border rounded hover:bg-gray-100 transition"
+        >
+          ← 前の月
+        </button>
 
-      <button onClick={onNext} className="px-2 py-1 border rounded">
-        次の月 →
-      </button>
+        <button
+          onClick={onToday}
+          className="px-2 py-1 border rounded hover:bg-gray-100 transition"
+        >
+          今日
+        </button>
+
+        <button
+          onClick={onNext}
+          className="px-2 py-1 border rounded hover:bg-gray-100 transition"
+        >
+          次の月 →
+        </button>
+      </div>
     </div>
   );
 };

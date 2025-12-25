@@ -43,8 +43,9 @@ export const users: User[] = [
  * 日付ごとの運動ポイント記録
  */
 export const activities: Activity[] = [
-  { user_id: 'user-1', date: '2025-12-25', point: 10 },
-  { user_id: 'user-2', date: '2025-12-25', point: 5 },
-  { user_id: 'user-1', date: '2025-12-26', point: 8 },
-  { user_id: 'user-3', date: '2025-12-26', point: 3 },
+  { user_id: 'user-1', date: '2025-12-23', point: 10 },
+  { user_id: 'user-2', date: '2025-12-23', point: 5 },
+  { user_id: 'user-1', date: '2025-12-24', point: 8 },
+  { user_id: 'user-2', date: '2025-12-24', point: 2 },
+  { user_id: 'user-3', date: '2025-12-24', point: 3 },
 ];
