@@ -1,15 +1,11 @@
-from typing import Union
-
 from fastapi import FastAPI
 
-app = FastAPI()
+# v1 API のルーター（各機能の API をまとめたもの）
+from app.router.v1.router import router as v1_router
 
+# FastAPI アプリケーション本体
+app = FastAPI(title="かぞトレ API")
 
-@app.get("/")
-def read_root():
-    return {"Hello": "World"}
+# v1 API を /api 配下に登録
+app.include_router(v1_router, prefix="/api")
 
-
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: Union[str, None] = None):
-    return {"item_id": item_id, "q": q}
