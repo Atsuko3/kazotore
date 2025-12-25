@@ -1,52 +1,38 @@
 //表（ポイント/メニュー名/説明）
 "use client";
 
-type ExerciseMenuItem = {
-  id: number;
-  name: string;
-  description?: string;
-};
+import type { ExerciseMenuByPoint } from "@/app/menu/page";
 
-type ExerciseMenuByPoint = {
-  point: number;
-  menus: ExerciseMenuItem[];
-};
+export default function MenuList({ data }: { data: ExerciseMenuByPoint[] }) {
+  // point → menus の対応表（辞書）を作る
+  const menuMap = new Map<number, ExerciseMenuByPoint["menus"]>(
+    data.map((item) => [item.point, item.menus])
+  );
 
-type Props = {
-  data: ExerciseMenuByPoint[];
-};
-
-export default function MenuList({ data }: Props) {
-  const allPoints = Array.from({ length: 10 }, (_, i) => i + 1);
+  // 1〜10を固定で表示
+  const points = Array.from({ length: 10 }, (_, i) => i + 1);
 
   return (
-    <table border={1} cellPadding={5} cellSpacing={0}>
+    <table border={1} cellPadding={8} style={{ width: "100%", borderCollapse: "collapse" }}>
       <thead>
         <tr>
           <th>ポイント</th>
-          <th>メニュー名</th>
-          <th>説明</th>
+          <th>メニュー1</th>
+          <th>メニュー2</th>
+          <th>メニュー3</th>
         </tr>
       </thead>
-      <tbody>
-        {allPoints.map((point) => {
-          const group = data.find((g) => g.point === point);
 
-          if (group && group.menus.length > 0) {
-            return group.menus.map((menu) => (
-              <tr key={menu.id}>
-                <td>{point}</td>
-                <td>{menu.name}</td>
-                <td>{menu.description || ""}</td>
-              </tr>
-            ));
-          }
+      <tbody>
+        {points.map((point) => {
+          const menus = menuMap.get(point) ?? [];
 
           return (
             <tr key={point}>
               <td>{point}</td>
-              <td></td>
-              <td></td>
+              <td>{menus[0]?.name ?? ""}</td>
+              <td>{menus[1]?.name ?? ""}</td>
+              <td>{menus[2]?.name ?? ""}</td>
             </tr>
           );
         })}
