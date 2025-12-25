@@ -48,7 +48,7 @@ def verify_firebase_token(id_token:str) -> dict:
     try:
         #Firebaseで検証
         decoded_token = auth.verify_id_token(id_token)
-        print(f'JWT検証成功: uid={decoded_token.get('uid')}')
+        print(f'JWT検証成功: uid={decoded_token.get("uid")}')
 
         # デコードされたトークンを返す
         return decoded_token
