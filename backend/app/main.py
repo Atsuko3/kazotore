@@ -37,6 +37,9 @@ async def initialize_application():
     initialize_firebase()
     print('✅ 初期化完了')
 
+# v1 API を /api 配下に登録
+app.include_router(v1_router, prefix="/api")
+
 # ヘルスチェック
 @app.get('/')
 def read_root():
