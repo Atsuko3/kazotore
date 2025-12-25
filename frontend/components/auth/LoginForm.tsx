@@ -1,6 +1,9 @@
 'use client';
+import { useRouter } from 'next/navigation';
 
 export default function LoginForm() {
+  const router = useRouter();
+
   return (
     <div className="w-full max-w-sm mx-auto overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
       <div className="px-6 py-4">
@@ -47,7 +50,10 @@ export default function LoginForm() {
           <div className="mt-12"></div>
 
           <div className="flex items-center justify-between mt-4">
-            <button className="w-full px-6 py-2 text-sm font-medium tracking-wide text-white capitalize transition-colors duration-300 transform bg-blue-500 rounded-lg hover:bg-blue-400 focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-50">
+            <button
+              className="w-full px-6 py-2 text-sm font-medium tracking-wide text-white capitalize transition-colors duration-300 transform bg-blue-500 rounded-lg hover:bg-blue-400 focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-50"
+              onClick={() => router.push('/family')}
+            >
               ログイン
             </button>
           </div>
@@ -61,6 +67,7 @@ export default function LoginForm() {
         <a
           href="#"
           className="mx-2 text-sm font-bold text-blue-500 dark:text-blue-400 hover:underline"
+          onClick={() => router.push('/register')}
         >
           新規登録
         </a>
