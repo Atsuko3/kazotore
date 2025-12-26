@@ -55,3 +55,7 @@ venv/
 mysql_data/
 db_data/
 
+####################################
+# Firebase secret key
+####################################
+*firebase-credentials.json
