@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
+import { Button } from './Button';
 
 const navItems = [
   { label: 'HOME', href: '/dashboard' },
@@ -16,7 +17,7 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-[#F3FFF8] border-b border-gray-200">
-      <div className="mx-auto max-w-6xl px-6 h-14 flex items-center justify-between">
+      <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
         {/* 左：ロゴ + ナビ */}
         <div className="flex items-center gap-10">
           {/* ロゴ */}
@@ -31,7 +32,7 @@ export default function Header() {
           </Link>
 
           {/* ナビ */}
-          <nav className="flex gap-6 text-sm font-medium text-gray-600">
+          <nav className="flex gap-6 text-md font-medium text-gray-600">
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href || pathname.startsWith(item.href + '/');
@@ -40,7 +41,7 @@ export default function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`gmenu pb-1 border-b-2 transition
+                  className={`pb-1 border-b-2 transition
                     ${
                       isActive
                         ? 'border-[#2FA4B9] text-[#2FA4B9]'
@@ -56,13 +57,7 @@ export default function Header() {
         </div>
 
         {/* 右：ログアウト（表示のみ） */}
-        <button
-          type="button"
-          className="text-sm px-3 py-1.5 rounded-md
-                     bg-[#2FA4B9] text-white cursor-default"
-        >
-          ログアウト
-        </button>
+        <Button>ログアウト</Button>
       </div>
     </header>
   );
