@@ -1,5 +1,5 @@
 //表（ポイント/メニュー名/説明）
-import type { ActivityMenuByPoint } from "@/app/menu/page";
+import type { ActivityMenuByPoint } from "@/types";
 
 type Props = {
   data: ActivityMenuByPoint[];

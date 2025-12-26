@@ -4,17 +4,8 @@
 import { useEffect, useState } from "react";
 import MenuList from "@/components/menu/MenuList";
 
-// 型定義→frontend/types/activity_menu.tsへ移動予定
-export type ActivityMenuItem = {
-  id: number;
-  name: string;
-  description?: string | null;
-};
+import type { ActivityMenuByPoint } from "@/types";
 
-export type ActivityMenuByPoint = {
-  point: number;
-  menus: ActivityMenuItem[];
-};
 
 export default function ActivityMenuPage() {
   const [data, setData] = useState<ActivityMenuByPoint[] | null>(null);
