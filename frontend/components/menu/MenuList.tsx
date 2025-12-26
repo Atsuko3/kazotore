@@ -1,42 +1,104 @@
 //表（ポイント/メニュー名/説明）
-"use client";
-
 import type { ActivityMenuByPoint } from "@/app/menu/page";
 
-export default function MenuList({ data }: { data: ActivityMenuByPoint[] }) {
-  // point → menus の対応表（辞書）を作る
-  const menuMap = new Map<number, ActivityMenuByPoint["menus"]>(
-    data.map((item) => [item.point, item.menus])
-  );
+type Props = {
+  data: ActivityMenuByPoint[];
+  columns?: number; // 3列想定
+};
 
-  // 1〜10を固定で表示
+export default function MenuList({ data, columns = 3 }: Props) {
+  // point -> menus[] にして取り出しやすくする
+  const byPoint = new Map<number, ActivityMenuByPoint["menus"]>();
+  data.forEach((g) => byPoint.set(g.point, g.menus));
+
+  // 1〜10を必ず表示（データが無いpointも空欄で出す）
   const points = Array.from({ length: 10 }, (_, i) => i + 1);
 
   return (
-    <table border={1} cellPadding={8} style={{ width: "100%", borderCollapse: "collapse" }}>
-      <thead>
-        <tr>
-          <th>ポイント</th>
-          <th>メニュー1</th>
-          <th>メニュー2</th>
-          <th>メニュー3</th>
-        </tr>
-      </thead>
+    <div
+      style={{
+        border: "1px solid #ccc",
+        borderRadius: 8,
+        overflow: "hidden",
+        width: "100%",
+        maxWidth: 820,
+        margin: "0 auto",
+        background: "#fff",
+      }}
+    >
+      {/* ヘッダー */}
+      <div
+        style={{
+          padding: "10px 14px",
+          fontSize: 12,
+          borderBottom: "1px solid #ccc",
+        }}
+      >
+        ポイント
+      </div>
 
-      <tbody>
-        {points.map((point) => {
-          const menus = menuMap.get(point) ?? [];
+      {/* 表本体 */}
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <tbody>
+          {points.map((point) => {
+            const menus = byPoint.get(point) ?? [];
+            const cells = Array.from({ length: columns }, (_, i) => menus[i]);
 
-          return (
-            <tr key={point}>
-              <td>{point}</td>
-              <td>{menus[0]?.name ?? ""}</td>
-              <td>{menus[1]?.name ?? ""}</td>
-              <td>{menus[2]?.name ?? ""}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+            return (
+              <tr key={point} style={{ borderTop: "1px solid #eee" }}>
+                {/* 左のポイント列 */}
+                <td
+                  style={{
+                    width: 70,
+                    padding: "10px 14px",
+                    fontSize: 12,
+                    verticalAlign: "top",
+                    whiteSpace: "nowrap",
+                    borderRight: "1px solid #eee",
+                  }}
+                >
+                  {point}
+                </td>
+
+                {/* メニュー列（最大3つ） */}
+                {cells.map((m, idx) => (
+                  <td
+                    key={idx}
+                    style={{
+                      padding: "10px 14px",
+                      fontSize: 12,
+                      verticalAlign: "top",
+                      borderRight:
+                        idx < columns - 1 ? "1px solid #eee" : "none",
+                    }}
+                  >
+                    {m && (
+                      <div>
+                        <div>{m.name}</div>
+
+                        {m.description &&
+                          m.description.trim() !== "" && (
+                            <div
+                              style={{
+                                fontSize: 11,
+                                marginTop: 4,
+                                color: "#666",
+                              }}
+                            >
+                              {m.description}
+                            </div>
+                          )}
+                      </div>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
+
+
