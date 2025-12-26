@@ -1,6 +1,6 @@
 // UI-005：運動メニューの参考資料・運動記録
 
-import ActivityRecordForm from "@/components/activity/ActivityRecordForm";
+import ActivityRecordForm from '@/components/activity/ActivityRecordForm';
 //import type { Member } from "@/types/family";
 
 // frontend/types/family.tsへ移動予定
@@ -12,9 +12,9 @@ export type Member = {
 
 // 仮データ（DB / API が来たら差し替え）
 const members: Member[] = [
-  { id: 1, name: "父", color: "#69D95f" },
-  { id: 2, name: "母", color: "#FA6A6A" },
-  { id: 3, name: "子", color: "#F2D97E" },
+  { id: 1, name: '父', color: '#69D95f' },
+  { id: 2, name: '母', color: '#FA6A6A' },
+  { id: 3, name: '子', color: '#F2D97E' },
 ];
 
 export default function ActivityPage() {

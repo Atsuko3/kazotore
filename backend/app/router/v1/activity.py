@@ -3,16 +3,16 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
-from app.schemas.activity import ActivityCreate, ActivityUpdate, ActivityResponse
-from app.service.activity import create_or_update_activity, update_activity, delete_activity,
+from app.database import get_db
+from app.schemas.activity import ActivityCreate, ActivityResponse
+from app.service.activity import create_or_update_activity, update_activity, delete_activity
 
-router = APIRouter(prefix="/activity", tags=["activity"])
+router = APIRouter(prefix="/activity", tags=["activities"])
 
 # 運動記録を作成or更新（1日1人1記録）modelsのUniqueConstraintで二重の記録を防いでいるため
 @router.post("", response_model=ActivityResponse)
 def create_activity(
-    data: ActivityCreate,
+    data: ActivityCreate, 
     db: Session = Depends(get_db),
 ):
     return create_or_update_activity(db, data)
@@ -22,7 +22,7 @@ def create_activity(
 @router.put("/{activity_id}", response_model=ActivityResponse)
 def update_activity_by_id(
     activity_id: int,
-    data: ActivityUpdate,
+    data: ActivityCreate, # いまはCreateを流用
     db: Session = Depends(get_db),
 ):
     return update_activity(db, activity_id, data)

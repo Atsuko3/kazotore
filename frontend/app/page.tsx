@@ -1,1 +1,13 @@
-//UI-001：ログイン画面
+import LoginForm from '@/components/auth/LoginForm';
+
+const home: React.FC = () => {
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-yellow-100 dark:bg-gray-900 p-4">
+      <div className="w-full max-w-sm overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
+        <LoginForm />
+      </div>
+    </div>
+  );
+};
+
+export default home;

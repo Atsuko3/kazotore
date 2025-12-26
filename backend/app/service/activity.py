@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
 from app.models.activity import Activity
-from app.schemas.activity import ActivityCreate, ActivityUpdate
+from app.schemas.activity import ActivityCreate
 
 # 指定されたuser_id × dateの運動記録を既にあれば更新,なければ新規作成
 def create_or_update_activity(  
@@ -47,13 +47,13 @@ def create_or_update_activity(
     db.refresh(activity)
     return activity
 
-# activity_idを指定してポイントを更新
+# activity_idを指定してポイントを更新（拡張用）
 def update_activity(
     db: Session,
     activity_id: int,
-    data: ActivityUpdate,
+    data: ActivityCreate,
 ) -> Activity:
-    activity = db.query(Activity).get(activity_id)
+    activity = db.get(Activity, activity_id) #(id指定)
 
     if not activity:
         raise HTTPException(
@@ -71,7 +71,7 @@ def delete_activity(
     db: Session,
     activity_id: int,
 ) -> None:
-    activity = db.query(Activity).get(activity_id)
+    activity = db.get(Activity, activity_id)
 
     if not activity:
         raise HTTPException(
