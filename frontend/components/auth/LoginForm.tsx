@@ -2,19 +2,33 @@
 import { loginWithEmail } from '@/lib/firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useState, FormEvent } from 'react';
+import { ValidationEmail, ValidationPassword } from '@/lib/utils/validation';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
   const router = useRouter();
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setError('');
+
+    const emailError = ValidationEmail(email);
+    if (emailError) {
+      setError(emailError);
+      return;
+    }
+
+    const passwordError = ValidationPassword(password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
     setLoading(true);
+
     try {
       console.log('🔐 ログイン開始...');
 
@@ -24,6 +38,7 @@ export default function LoginForm() {
       });
       console.log('✅ ログイン成功', user, user.uid);
 
+      //JWTをローカルストレージに保存
       localStorage.setItem('idToken', token);
       console.log('✅ JWT保存成功');
 
