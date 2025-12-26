@@ -20,15 +20,27 @@
 }
 
 body {
-  background: var(--background);
+  background-image: url('/images/bg.png');
+  background-color: #f3fff8;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  background-position: right bottom;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  padding-bottom: 18vw;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
 
-/* app/globals.css */
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 30vw;
+  }
+}
 
 /* FullCalendar 月表示用最低限スタイル */
 .fc {
+  background-color: #ffffff;
   font-family: system-ui, sans-serif;
 }
 
