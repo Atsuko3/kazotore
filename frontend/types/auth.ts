@@ -9,7 +9,6 @@ export interface LoginCredentials {
 export interface RegistrationCredentials {
   email: string;
   password: string;
-  name: string; //Firebaseには保存されない
 }
 
 export interface AuthResult {
