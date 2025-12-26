@@ -16,26 +16,6 @@ export type ActivityMenuByPoint = {
   menus: ActivityMenuItem[];
 };
 
-// ダミーデータ
-const dummyData: ActivityMenuByPoint[] = [
-  {
-    point: 1,
-    menus: [
-      { id: 1, name: "腕立て伏せ(10分)", description: null },
-      { id: 2, name: "階段昇降(10分)", description: null },
-      { id: 3, name: "体操(10分)", description: "ラジオ体操・腹筋・背筋など" },
-    ],
-  },
-  {
-    point: 2,
-    menus: [
-      { id: 4, name: "ヨガ・ストレッチ(20分)", description: null },
-      { id: 5, name: "クランチ(10分)", description: null },
-      { id: 6, name: "スクワット(10分)", description: null },
-    ],
-  },
-];
-
 export default function ActivityMenuPage() {
   const [data, setData] = useState<ActivityMenuByPoint[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +25,7 @@ export default function ActivityMenuPage() {
       try {
         setError(null);
 
-        const res = await fetch("http://localhost:8000/api/activity-menus");
+        const res = await fetch("/api/activity-menus");//http://localhost:8000/api/activity-menusから変更済
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const json: ActivityMenuByPoint[] = await res.json();
