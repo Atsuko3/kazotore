@@ -22,7 +22,7 @@ export default function LoginForm() {
       return;
     }
 
-    const passwordError = ValidationPassword(password);
+    const passwordError = ValidationPassword(password, 8);
     if (passwordError) {
       setError(passwordError);
       return;
@@ -69,6 +69,12 @@ export default function LoginForm() {
         <p className="mt-1 text-center text-gray-500 dark:text-gray-400 font-bold">
           おかえりなさい！
         </p>
+
+        {error && (
+          <div className="mt-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleLogin}>
           <div className="mt-7"></div>
