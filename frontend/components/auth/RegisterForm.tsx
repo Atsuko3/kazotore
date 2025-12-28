@@ -22,7 +22,7 @@ export default function RegisterForm() {
       return;
     }
 
-    const passwordError = ValidationPassword(password);
+    const passwordError = ValidationPassword(password, 8);
     if (passwordError) {
       setError(passwordError);
       return;
@@ -66,8 +66,12 @@ export default function RegisterForm() {
         <h3 className="mt-3 text-xl font-medium text-center text-gray-600 dark:text-gray-200">
           新規登録
         </h3>
-
-        <form onSubmit={handleRegister}>
+        {error && (
+          <div className="mt-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+            {error}
+          </div>
+        )}
+        <form onSubmit={handleRegister} noValidate>
           <div className="mt-4">
             <label
               htmlFor="email"
@@ -102,7 +106,6 @@ export default function RegisterForm() {
               className="block w-full px-4 py-2 mt-2 text-gray-400 placeholder-gray-300 bg-white border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-opacity-40 focus:outline-none focus:ring focus:ring-blue-300"
               placeholder="password1234"
               required
-              minLength={8}
               disabled={loading}
             />
           </div>
