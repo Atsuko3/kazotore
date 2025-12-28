@@ -45,7 +45,7 @@ export async function loginWithEmail(
 }
 
 //新規登録関数
-export async function singupWithEmail(
+export async function registerWithEmail(
   credentials: RegistrationCredentials
 ): Promise<AuthResult> {
   try {
