@@ -2,9 +2,11 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from './Button';
+import { logout } from '@/lib/firebase/auth';
+import { useState } from 'react';
 
 const navItems = [
   { label: 'HOME', href: '/dashboard' },
@@ -14,6 +16,37 @@ const navItems = [
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    if (!window.confirm('ログアウトしますか？')) {
+      return;
+    }
+    setIsLoggingOut(true);
+
+    try {
+      console.log('ログアウト処理開始...');
+
+      //Firebaseからログアウト
+      await logout();
+
+      //ローカルストレージのトークンを削除
+      localStorage.removeItem('idToken');
+      localStorage.removeItem('firebaseUid');
+
+      console.log('ローカルストレージクリア成功');
+      router.push('/');
+    } catch (error) {
+      console.log('❌ ログアウトエラー:', error);
+
+      //ログアウトエラーが発生してもログイン画面にリダイレクト
+      router.push('/');
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <header className="fixed top-0 left-0 z-50 w-full bg-[#F3FFF8] border-b border-gray-200">
@@ -56,8 +89,9 @@ export default function Header() {
           </nav>
         </div>
 
-        {/* 右：ログアウト（表示のみ） */}
-        <Button>ログアウト</Button>
+        <Button onClick={handleLogout} disabled={isLoggingOut}>
+          {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
+        </Button>
       </div>
     </header>
   );
