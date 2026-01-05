@@ -1,0 +1,16 @@
+from datetime import datetime
+from pydantic import BaseModel
+
+# 家族作成リクエスト（POST /families）
+class FamilyCreate(BaseModel):
+    name: str
+
+# 家族作成レスポンス（POST /families の返却など）
+class FamilyOut(BaseModel):
+    id: str
+    name: str
+    last_reset_at: datetime
+
+    # SQLAlchemyモデルをそのまま返してもPydanticが読み取れるようにする設定
+    class Config:
+        from_attributes = True
