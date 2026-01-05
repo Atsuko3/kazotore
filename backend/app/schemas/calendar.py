@@ -1,24 +1,17 @@
 # backend/app/schemas/calendar.py
 
-from typing import List
 from pydantic import BaseModel
+from typing import List
+from datetime import date
 
-
-# 1人の日付ごとの運動記録（ユーザー情報＋ポイント＋目標達成フラグ）
-class CalendarDayUser(BaseModel):
+# カレンダーに表示する「1ユーザー分」の情報
+class CalendarUser(BaseModel):
     user_id: str
+    name: str
+    color: str
     point: int
-    achieved: bool  # 目標達成フラグ
 
-
-# 1日分のカレンダー情報（日付ごとに複数ユーザーの記録を保持）
+# カレンダーに表示する「1日分」の情報
 class CalendarDay(BaseModel):
-    date: str  # YYYY-MM-DD
-    users: List[CalendarDayUser]
-
-
-# カレンダーAPIのレスポンス全体
-class CalendarResponse(BaseModel):
-    family_id: str  # 家族ID
-    month: str      # 対象月 YYYY-MM
-    days: List[CalendarDay]  # 日ごとの記録リスト
+    date: date                    # 日付（YYYY-MM-DD）
+    users: List[CalendarUser]     # その日に運動したユーザー一覧
