@@ -1,0 +1,59 @@
+//運動メニューの参考資料
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import type { ActivityMenuByPoint } from '@/types';
+
+export default function ActivityMenuText() {
+  const [data, setData] = useState<ActivityMenuByPoint[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchMenus = async () => {
+      try {
+        setError(null);
+        const res = await fetch('http://localhost:8000/api/activity-menus');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json: ActivityMenuByPoint[] = await res.json();
+        setData(json);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'unknown error');
+        setData(null);
+      }
+    };
+    fetchMenus();
+  }, []);
+
+  // 1〜10を必ず並べる（データが欠けても10行出す）
+  const lines = useMemo(() => {
+    const byPoint = new Map<number, string[]>();
+    (data ?? []).forEach((g) => {
+      byPoint.set(g.point, g.menus.map((m) => m.name));
+    });
+
+    return Array.from({ length: 10 }, (_, i) => i + 1).map((point) => {
+      const names = byPoint.get(point) ?? [];
+      return { point, text: names.join('、') };
+    });
+  }, [data]);
+
+  if (error) return <p className="text-sm text-red-600">エラー: {error}</p>;
+  if (data === null) return <p className="text-sm text-gray-500">読み込み中...</p>;
+
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer select-none text-gray-700">
+        ポイント別の運動メニューを確認する
+      </summary>
+
+      <div className="mt-2 space-y-1 pl-4 text-gray-700">
+        {lines.map((l) => (
+          <div key={l.point}>
+            <span className="mr-1">{l.point}</span>
+            {l.text ? <span>: {l.text}</span> : <span>: </span>}
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
