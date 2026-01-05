@@ -1,8 +1,61 @@
 'use client';
+import { loginWithEmail } from '@/lib/firebase/auth';
 import { useRouter } from 'next/navigation';
+import { useState, FormEvent } from 'react';
+import { ValidationEmail, ValidationPassword } from '@/lib/utils/validation';
 
 export default function LoginForm() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
   const router = useRouter();
+
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError('');
+
+    const emailError = ValidationEmail(email);
+    if (emailError) {
+      setError(emailError);
+      return;
+    }
+
+    const passwordError = ValidationPassword(password, 8);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+    setLoading(true);
+
+    try {
+      console.log('🔐 ログイン開始...');
+
+      const { user, token } = await loginWithEmail({
+        email,
+        password,
+      });
+      console.log('✅ ログイン成功', user, user.uid);
+
+      //JWTをローカルストレージに保存
+      localStorage.setItem('idToken', token);
+      console.log('✅ JWT保存成功');
+
+      console.log('ダッシュボードにリダイレクト');
+      router.push('/dashboard');
+    } catch (error) {
+      console.error('❌ ログインエラー', error);
+
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError('ログインに失敗しました');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="w-full max-w-sm mx-auto overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
@@ -17,33 +70,39 @@ export default function LoginForm() {
           おかえりなさい！
         </p>
 
-        <form>
-          <div className="mt-7"></div>
-          <div className="w-full mt-4">
-            <h3 className="text-gray-700">お名前</h3>
-            <input
-              className="block w-full px-4 py-2 mt-2 text-gray-400 placeholder-gray-300 bg-white border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-opacity-40 focus:outline-none focus:ring focus:ring-blue-300"
-              type="name"
-              placeholder="ニックネーム"
-              aria-label="name"
-            />
+        {error && (
+          <div className="mt-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+            {error}
           </div>
+        )}
+
+        <form onSubmit={handleLogin}>
+          <div className="mt-7"></div>
           <div className="w-full mt-4">
             <h3 className="text-gray-700">メールアドレス</h3>
             <input
-              className="block w-full px-4 py-2 mt-2 text-gray-400 placeholder-gray-300 bg-white border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-opacity-40 focus:outline-none focus:ring focus:ring-blue-300"
+              id="email"
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="block w-full px-4 py-2 mt-2 text-gray-600 placeholder-gray-300 bg-white border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-opacity-40 focus:outline-none focus:ring focus:ring-blue-300"
               placeholder="kazotore@example.com"
-              aria-label="Email Address"
+              required //フォーム送信時に入力が必須
+              disabled={loading} // loading変数がtrue（ローディング中）のとき、ボタンやフォーム要素を無効（クリックできない状態）にする
             />
           </div>
 
           <div className="w-full mt-4">
             <h3 className="text-gray-700">パスワード</h3>
             <input
-              className="block w-full px-4 py-2 mt-2 text-gray-400 placeholder-gray-300 bg-white border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-opacity-40 focus:outline-none focus:ring focus:ring-blue-300"
+              id="password"
               type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="block w-full px-4 py-2 mt-2 text-gray-600 placeholder-gray-300 bg-white border rounded-lg dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 focus:border-blue-400 dark:focus:border-blue-300 focus:ring-opacity-40 focus:outline-none focus:ring focus:ring-blue-300"
               placeholder="password1234"
+              required
+              disabled={loading}
               aria-label="Password"
             />
           </div>
@@ -51,8 +110,9 @@ export default function LoginForm() {
 
           <div className="flex items-center justify-between mt-4">
             <button
+              type="submit"
+              disabled={loading}
               className="w-full px-6 py-2 text-sm font-medium tracking-wide text-white capitalize transition-colors duration-300 transform bg-blue-500 rounded-lg hover:bg-blue-400 focus:outline-none focus:ring focus:ring-blue-300 focus:ring-opacity-50"
-              onClick={() => router.push('/family')}
             >
               ログイン
             </button>
