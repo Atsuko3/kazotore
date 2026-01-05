@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 # 家族作成リクエスト（POST /families）
 class FamilyCreate(BaseModel):
+    # 省略OK / null OK にする
     name: Optional[str] = None
 
 # 家族作成レスポンス（POST /families の返却など）
