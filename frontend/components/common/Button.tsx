@@ -7,7 +7,7 @@ type ButtonProps = {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
-  color?: 'blue' | 'dark' | 'gray'; // 背景色（デフォblue）<Button color="dark">
+  color?: 'blue' | 'dark' | 'gray' | 'yellow'; // 背景色（デフォblue）<Button color="dark">
   textColor?: string; // 文字色（デフォ白）<Button textColor="text-black">
   size?: 'sm' | 'md'; // サイズ（デフォmd）<Button size="sm">
   type?: 'button' | 'submit' | 'reset'; // ボタンの type 属性（デフォ button）<Button type="submit">
