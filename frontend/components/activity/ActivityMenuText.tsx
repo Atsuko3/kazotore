@@ -41,6 +41,7 @@ export default function ActivityMenuText() {
   if (data === null) return <p className="text-sm text-gray-500">読み込み中...</p>;
 
   return (
+    //開閉できる折りたたみUI
     <details className="text-sm">
       <summary className="cursor-pointer select-none text-gray-700">
         ポイント別の運動メニューを確認する
