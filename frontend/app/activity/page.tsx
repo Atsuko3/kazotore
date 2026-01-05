@@ -3,6 +3,7 @@
 
 import ActivityRecordForm from '@/components/activity/ActivityRecordForm';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import ActivityMenuText from '@/components/activity/ActivityMenuText';
 //import type { Member } from "@/types/family";
 
 // frontend/types/family.tsへ移動予定
@@ -37,7 +38,7 @@ export default function ActivityPage() {
           例：
           <ActivityMenuList />
         */}
-          運動メニュー表示エリア（かえぴょん担当）
+        <ActivityMenuText />
         </div>
 
         {/*運動記録フォーム*/}
