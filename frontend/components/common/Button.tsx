@@ -6,6 +6,7 @@ import React, { ReactNode } from 'react';
 type ButtonProps = {
   children: ReactNode;
   onClick?: () => void;
+  disabled?: boolean;
   color?: 'blue' | 'dark' | 'gray'; // 背景色（デフォblue）<Button color="dark">
   textColor?: string; // 文字色（デフォ白）<Button textColor="text-black">
   size?: 'sm' | 'md'; // サイズ（デフォmd）<Button size="sm">
