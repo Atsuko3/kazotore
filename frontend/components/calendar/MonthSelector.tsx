@@ -1,6 +1,8 @@
 // components/calendar/MonthSelector.tsx
 'use client';
 
+import { Button } from '@/components/common/Button';
+
 type Props = {
   year: number;
   month: number; // 1〜12
@@ -22,26 +24,17 @@ const MonthSelector = ({ year, month, onPrev, onNext, onToday }: Props) => {
 
       {/* ボタン */}
       <div className="flex justify-between w-full max-w-xs">
-        <button
-          onClick={onPrev}
-          className="px-2 py-1 border rounded hover:bg-[#FEEDAA] transition"
-        >
+        <Button onClick={onPrev} color="gray" size="sm">
           ← 前の月
-        </button>
+        </Button>
 
-        <button
-          onClick={onToday}
-          className="px-2 py-1 border rounded hover:bg-[#FEEDAA] transition"
-        >
+        <Button onClick={onToday} color="dark" size="sm">
           今日
-        </button>
+        </Button>
 
-        <button
-          onClick={onNext}
-          className="px-2 py-1 border rounded hover:bg-[#FEEDAA] transition"
-        >
+        <Button onClick={onNext} color="gray" size="sm">
           次の月 →
-        </button>
+        </Button>
       </div>
     </div>
   );
