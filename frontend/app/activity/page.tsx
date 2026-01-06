@@ -4,6 +4,7 @@
 import ActivityRecordForm from '@/components/activity/ActivityRecordForm';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import ActivityMenuText from '@/components/activity/ActivityMenuText';
+import AppShell from '@/components/common/AppShell';
 //import type { Member } from "@/types/family";
 
 // frontend/types/family.tsへ移動予定
@@ -23,26 +24,25 @@ const members: Member[] = [
 export default function ActivityPage() {
   return (
     <ProtectedRoute>
-      <div className="space-y-6 p-4">
-        {/*タイトル・説明*/}
-        <div>
-          <h1 className="text-lg font-bold">
-            今日の運動のポイントを記録しよう！
-          </h1>
-        </div>
+      <div className="home-bg">
+        <AppShell>
+          <div className="space-y-6 p-4">
+            {/*タイトル・説明*/}
+            <div>
+              <h1 className="text-lg font-bold">
+                今日の運動のポイントを記録しよう！
+              </h1>
+            </div>
 
-        {/*運動メニュー表示エリア（かえぴょん*/}
-        <div className="rounded border p-3 text-sm text-gray-500">
-          {/* 
-          TODO: 運動メニューコンポーネントが完成したらここに入る
-          例：
-          <ActivityMenuList />
-        */}
-        <ActivityMenuText />
-        </div>
+            {/*運動メニュー表示エリア*/}
+            <div className="rounded border p-3 text-sm text-gray-500">
+              <ActivityMenuText />
+            </div>
 
-        {/*運動記録フォーム*/}
-        <ActivityRecordForm members={members} />
+            {/*運動記録フォーム*/}
+            <ActivityRecordForm members={members} />
+          </div>
+        </AppShell>
       </div>
     </ProtectedRoute>
   );
