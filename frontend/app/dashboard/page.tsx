@@ -10,11 +10,13 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 const DashboardPage: React.FC = () => {
   return (
     <ProtectedRoute>
-      <AppShell>
-        <div className="p-4">
-          <Calendar />
-        </div>
-      </AppShell>
+      <div className="home-bg">
+        <AppShell>
+          <div className="p-4">
+            <Calendar />
+          </div>
+        </AppShell>
+      </div>
     </ProtectedRoute>
   );
 };

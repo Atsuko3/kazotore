@@ -9,36 +9,21 @@ import interactionPlugin, { DateClickArg } from '@fullcalendar/interaction';
 
 import CalendarDay from '@/components/calendar/CalendarDay';
 import MonthSelector from '@/components/calendar/MonthSelector';
-import { activities, users } from '@/mocks/calendarData';
-import { CalendarDayUser } from '@/types';
+import type { CalendarDayUser, CalendarApiResponse } from '@/types';
 
-// userId → user 情報の辞書
-const userMap = Object.fromEntries(users.map((u) => [u.id, u]));
-
-// 日付ごとに users 配列をまとめる
-const dayUsersMap: Record<string, CalendarDayUser[]> = {};
-activities.forEach((activity) => {
-  const user = userMap[activity.user_id];
-  if (!user) return;
-
-  if (!dayUsersMap[activity.date]) dayUsersMap[activity.date] = [];
-  dayUsersMap[activity.date].push({
-    userId: user.id,
-    name: user.name,
-    color: user.color,
-    point: activity.point,
-  });
-});
-
-const Calendar = () => {
+export default function Calendar() {
   const router = useRouter();
   const calendarRef = useRef<FullCalendar | null>(null);
 
-  // カレンダーの表示年月を state で管理
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1); // 1〜12
+  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
+  const [dayUsersMap, setDayUsersMap] = useState<
+    Record<string, CalendarDayUser[]>
+  >({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // FullCalendar の現在表示月を state に同期
+  // カレンダーの表示月が切り替わった時に状態を同期する
   const updateCurrentMonthYear = () => {
     const cal = calendarRef.current?.getApi();
     if (!cal) return;
@@ -47,77 +32,99 @@ const Calendar = () => {
     setCurrentMonth(date.getMonth() + 1);
   };
 
-  // 日付クリック → activity ページ
-  const handleDateClick = (arg: DateClickArg) => {
-    router.push(`/activity?date=${arg.dateStr}`);
-  };
+  useEffect(() => {
+    const monthStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
 
-  // 今日ボタン
-  const handleToday = () => {
-    calendarRef.current?.getApi().today();
-    updateCurrentMonthYear();
-  };
+    const fetchCalendar = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        // family_id を含めず、month のみでリクエスト
+        const res = await fetch(
+          `http://localhost:8000/api/api/calendar?month=${monthStr}`
+        );
 
-  // 月移動
-  const handlePrev = () => {
-    calendarRef.current?.getApi().prev();
-    updateCurrentMonthYear();
-  };
-  const handleNext = () => {
-    calendarRef.current?.getApi().next();
-    updateCurrentMonthYear();
-  };
+        if (!res.ok) throw new Error(`サーバーエラー: ${res.status}`);
 
+        const data: CalendarApiResponse = await res.json();
+
+        // 日付をキーにした Map に変換
+        const map: Record<string, CalendarDayUser[]> = {};
+        data.forEach((item) => {
+          map[item.date] = item.users.map((u) => ({
+            userId: u.user_id,
+            name: u.name,
+            color: u.color,
+            point: u.point,
+          }));
+        });
+
+        setDayUsersMap(map);
+      } catch (e) {
+        console.error('カレンダー取得失敗:', e);
+        setError(
+          e instanceof Error ? e.message : '予期せぬエラーが発生しました'
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCalendar();
+  }, [currentYear, currentMonth]);
+
+  // ヘルパー: Dateオブジェクトを "YYYY-MM-DD" 形式の文字列にする
   const formatLocalDate = (date: Date) => {
     const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0'); // 月は0始まり
+    const m = String(date.getMonth() + 1).padStart(2, '0');
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   };
 
+  if (loading) return <div className="p-10 text-center">読み込み中...</div>;
+  if (error)
+    return <div className="p-10 text-red-500 text-center">エラー: {error}</div>;
+
   return (
     <div className="p-4">
-      {/* 年月表示とボタン */}
       <MonthSelector
         year={currentYear}
         month={currentMonth}
-        onPrev={handlePrev}
-        onNext={handleNext}
-        onToday={handleToday}
+        onPrev={() => {
+          calendarRef.current?.getApi().prev();
+          updateCurrentMonthYear();
+        }}
+        onNext={() => {
+          calendarRef.current?.getApi().next();
+          updateCurrentMonthYear();
+        }}
+        onToday={() => {
+          calendarRef.current?.getApi().today();
+          updateCurrentMonthYear();
+        }}
       />
 
       <FullCalendar
         ref={calendarRef}
         plugins={[dayGridPlugin, interactionPlugin]}
         initialView="dayGridMonth"
+        headerToolbar={false}
+        // 未来日のクリック制限
         dateClick={(arg) => {
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-          if (arg.date > today) return; // 未来日はクリック無効
-          handleDateClick(arg);
+          if (arg.date > today) return;
+          router.push(`/activity?date=${arg.dateStr}`);
         }}
-        headerToolbar={false}
+        // セルのスタイル制御
         dayCellClassNames={(arg) => {
           const today = new Date();
           today.setHours(0, 0, 0, 0);
-          const cellDate = arg.date;
-          let classNames = '';
-
-          // 今日
-          if (cellDate.getTime() === today.getTime()) {
-            classNames += 'bg-yellow-200 ';
-          }
-
-          // 未来日
-          if (cellDate > today) {
-            classNames += 'opacity-50 pointer-events-none ';
-          }
-
-          return classNames;
+          return arg.date > today ? 'opacity-50 pointer-events-none' : '';
         }}
+        // カスタムセルのレンダリング
         dayCellContent={(arg) => {
-          const dateKey = formatLocalDate(arg.date); // ローカル日付で取得
-          console.log(dateKey, dayUsersMap[dateKey]);
+          const dateKey = formatLocalDate(arg.date);
           return (
             <CalendarDay
               date={arg.dayNumberText}
@@ -128,6 +135,4 @@ const Calendar = () => {
       />
     </div>
   );
-};
-
-export default Calendar;
+}
