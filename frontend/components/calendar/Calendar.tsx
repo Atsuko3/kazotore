@@ -41,7 +41,10 @@ export default function Calendar() {
       try {
         // family_id を含めず、month のみでリクエスト
         const res = await fetch(
-          `http://localhost:8000/api/api/calendar?month=${monthStr}`
+          `http://localhost:8000/api/calendar?month=${monthStr}`,
+          {
+            cache: 'no-store',
+          }
         );
 
         if (!res.ok) throw new Error(`サーバーエラー: ${res.status}`);

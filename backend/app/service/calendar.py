@@ -1,13 +1,10 @@
 # backend/app/service/calendar.py
-
 from datetime import date, timedelta
 from calendar import monthrange
 from sqlalchemy.orm import Session
-
 from app.models.user import User
 from app.models.activity import Activity
 from app.schemas.calendar import CalendarDay, CalendarUser
-
 
 def get_calendar_data(
     db: Session,
@@ -15,30 +12,20 @@ def get_calendar_data(
     year: int,
     month: int,
 ) -> list[CalendarDay]:
-
-    # 当月の開始日
+    # 1. 取得範囲の計算
     first_day = date(year, month, 1)
-
-    # 当月の最終日
     last_day = date(year, month, monthrange(year, month)[1])
-
-    # 表示用に前月末7日分を含める
     start_date = first_day - timedelta(days=7)
-
-    # 表示用に翌月初14日分を含める
     end_date = last_day + timedelta(days=14)
 
-    # 家族に属するユーザーを取得
-    users = (
-        db.query(User)
-        .filter(User.family_id == family_id)
-        .all()
-    )
-
-    # user_id をキーにしたユーザー辞書
+    # 2. 家族に属するユーザーを取得
+    users = db.query(User).filter(User.family_id == family_id).all()
     user_map = {u.id: u for u in users}
 
-    # 表示範囲内の運動記録をすべて取得
+    if not user_map:
+        return []
+
+    # 3. 期間内の運動記録を取得
     activities = (
         db.query(Activity)
         .filter(
@@ -49,24 +36,23 @@ def get_calendar_data(
         .all()
     )
 
-    # 日付ごとにユーザー情報をまとめる
+    # 4. 日付ごとにユーザー情報をマッピング
     activity_map: dict[date, list[CalendarUser]] = {}
-
     for a in activities:
-        user = user_map[a.user_id]
-        activity_map.setdefault(a.date, []).append(
-            CalendarUser(
-                user_id=user.id,
-                name=user.name,
-                color=user.color,
-                point=a.point,
+        user = user_map.get(a.user_id)
+        if user:
+            activity_map.setdefault(a.date, []).append(
+                CalendarUser(
+                    user_id=user.id,
+                    name=user.name,
+                    color=user.color,
+                    point=a.point,
+                )
             )
-        )
 
-    # 表示範囲すべての日付を生成
-    result: list[CalendarDay] = []
+    # 5. カレンダーの日付リストを生成
+    result = []
     current_date = start_date
-
     while current_date <= end_date:
         result.append(
             CalendarDay(
