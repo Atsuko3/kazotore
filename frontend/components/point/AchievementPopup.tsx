@@ -2,7 +2,6 @@
 
 import { FaMedal } from 'react-icons/fa6';
 import { Button } from '../common/Button';
-import { useEffect } from 'react';
 
 interface AchievementPopupProps {
   isOpen: boolean;
@@ -15,37 +14,35 @@ export default function AchievementPopup({
   onClose,
   points,
 }: AchievementPopupProps) {
+  // popupが閉じている場合は何も表示しない（以下のif文をコメントアウトするとポップアップが表示されます）
+  if (!isOpen) {
+    return null;
+  }
+
   return (
-    <div className="flex items-end justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-      <div className="relative inline-block px-4 pt-5 pb-4 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl rtl:text-right dark:bg-gray-900 sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
-        <div>
-          <div className="flex items-center justify-center">
-            <div className="mb-6 flex justify-center">
-              <div className="bg-yellow-100 rounded-full p-6">
-                <FaMedal className="w-20 h-20 text-yellow-500" />
-              </div>
+    <>
+      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-4">
+        <div className="relative w-full max-w-sm px-6 pt-8 pb-6 overflow-hidden text-center bg-white rounded-2xl shadow-2xl animate-bounce-in">
+          <div className="mb-6 flex justify-center">
+            <div className="bg-yellow-100 rounded-full p-6">
+              <FaMedal className="w-20 h-20 text-yellow-500" />
             </div>
           </div>
-          <div className="mt-2 text-center">
-            <h3
-              className="text-lg font-medium leading-6 text-gray-800 capitalize dark:text-white"
-              id="modal-title"
-            >
+          <div className="mb-6">
+            <h3 className="text-2xl font-bold text-gray-800 mb-2">
               おめでとうございます！！
             </h3>
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-base text-gray-600">
               100ポイントを達成しました！
             </p>
           </div>
-        </div>
-        <div className="w-full">
-          <div className="flex items-center justify-center">
-            <Button onClick={onClose} color="yellow" size="sm">
+          <div className="w-full">
+            <Button onClick={onClose} color="yellow" size="md" fullWidth={true}>
               閉じる
             </Button>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
