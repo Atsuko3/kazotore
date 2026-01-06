@@ -15,9 +15,9 @@ export default function AchievementPopup({
   points,
 }: AchievementPopupProps) {
   // popupが閉じている場合は何も表示しない（以下のif文をコメントアウトするとポップアップが表示されます）
-  if (!isOpen) {
-    return null;
-  }
+  // if (!isOpen) {
+  //   return null;
+  // }
 
   return (
     <>
