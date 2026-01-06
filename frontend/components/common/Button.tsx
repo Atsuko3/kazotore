@@ -25,9 +25,9 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   // 背景色とホバー色を Tailwind クラスで指定
   let bgClass = 'bg-[#2FA4B9] hover:bg-[#238799]'; // デフォルト blue
-  if (color === 'dark') bgClass = 'bg-[#3A4A66] hover:bg-[#2F3B4F]';
+  if (color === 'dark') bgClass = 'bg-[#3A4A66] hover:bg-[#1F2937]';
   if (color === 'gray') bgClass = 'bg-[#767676] hover:bg-[#5E5E5E]';
-  if (color === 'yellow') bgClass = 'bg-yellow-500 hover:bg-yelow-500]';
+  if (color === 'yellow') bgClass = 'bg-yellow-500 hover:bg-yellow-600';
 
   // サイズ
   let sizeClass = 'px-3 py-1.5 text-base'; // md デフォルト

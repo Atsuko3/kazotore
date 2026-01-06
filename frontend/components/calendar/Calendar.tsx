@@ -41,7 +41,10 @@ export default function Calendar() {
       try {
         // family_id を含めず、month のみでリクエスト
         const res = await fetch(
-          `http://localhost:8000/api/api/calendar?month=${monthStr}`
+          `http://localhost:8000/api/calendar?month=${monthStr}`,
+          {
+            cache: 'no-store',
+          }
         );
 
         if (!res.ok) throw new Error(`サーバーエラー: ${res.status}`);
@@ -81,7 +84,6 @@ export default function Calendar() {
     return `${y}-${m}-${d}`;
   };
 
-  if (loading) return <div className="p-10 text-center">読み込み中...</div>;
   if (error)
     return <div className="p-10 text-red-500 text-center">エラー: {error}</div>;
 
@@ -90,18 +92,9 @@ export default function Calendar() {
       <MonthSelector
         year={currentYear}
         month={currentMonth}
-        onPrev={() => {
-          calendarRef.current?.getApi().prev();
-          updateCurrentMonthYear();
-        }}
-        onNext={() => {
-          calendarRef.current?.getApi().next();
-          updateCurrentMonthYear();
-        }}
-        onToday={() => {
-          calendarRef.current?.getApi().today();
-          updateCurrentMonthYear();
-        }}
+        onPrev={() => calendarRef.current?.getApi().prev()} // 命令だけ出す
+        onNext={() => calendarRef.current?.getApi().next()} // 命令だけ出す
+        onToday={() => calendarRef.current?.getApi().today()} // 命令だけ出す
       />
 
       <FullCalendar
@@ -109,6 +102,12 @@ export default function Calendar() {
         plugins={[dayGridPlugin, interactionPlugin]}
         initialView="dayGridMonth"
         headerToolbar={false}
+        // 表示月が切り替わった時に発火し、Stateを更新する
+        datesSet={(arg) => {
+          const targetDate = arg.view.calendar.getDate();
+          setCurrentYear(targetDate.getFullYear());
+          setCurrentMonth(targetDate.getMonth() + 1);
+        }}
         // 未来日のクリック制限
         dateClick={(arg) => {
           const today = new Date();

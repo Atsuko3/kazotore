@@ -1,30 +1,31 @@
 # backend/app/router/v1/calendar.py
-
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
-
 from app.database import get_db
 from app.schemas.calendar import CalendarDay
 from app.service.calendar import get_calendar_data
 
 # /api/calendar 用のルーター
-router = APIRouter(prefix="/api/calendar", tags=["calendar"])
+router = APIRouter()
 
+# テスト用の固定家族ID
+FIXED_FAMILY_ID = "2dd6af81-46ff-42c1-a498-f27ed9ce1ea2"
 
 # カレンダー表示用の運動記録を取得するAPI
-@router.get("", response_model=list[CalendarDay])
+@router.get("/calendar", response_model=list[CalendarDay])
 def get_calendar(
-    family_id: str = Query(...),                     # 家族ID
     month: str = Query(..., example="2025-12"),      # 表示する年月
     db: Session = Depends(get_db),                   # DBセッション
 ):
-    # "2025-12" → year=2025, month=12 に分解
-    year, month_num = map(int, month.split("-"))
+    try:
+        # "YYYY-MM" 形式のバリデーションと分解
+        year, month_num = map(int, month.split("-"))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid month format. Use YYYY-MM")
 
-    # サービス層に処理を委譲
     return get_calendar_data(
         db=db,
-        family_id=family_id,
+        family_id=FIXED_FAMILY_ID,
         year=year,
         month=month_num,
     )
