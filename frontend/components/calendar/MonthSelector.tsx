@@ -24,21 +24,21 @@ const MonthSelector = ({ year, month, onPrev, onNext, onToday }: Props) => {
       <div className="flex justify-between w-full max-w-xs">
         <button
           onClick={onPrev}
-          className="px-2 py-1 border rounded hover:bg-gray-100 transition"
+          className="px-2 py-1 border rounded hover:bg-[#FEEDAA] transition"
         >
           ← 前の月
         </button>
 
         <button
           onClick={onToday}
-          className="px-2 py-1 border rounded hover:bg-gray-100 transition"
+          className="px-2 py-1 border rounded hover:bg-[#FEEDAA] transition"
         >
           今日
         </button>
 
         <button
           onClick={onNext}
-          className="px-2 py-1 border rounded hover:bg-gray-100 transition"
+          className="px-2 py-1 border rounded hover:bg-[#FEEDAA] transition"
         >
           次の月 →
         </button>
