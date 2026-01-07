@@ -1,69 +1,205 @@
 // UI-003：家族登録画面
 'use client';
 
+import { useMemo, useState } from 'react';
+import type { User } from '@/types/user';
+
+type MemberForm = Omit<User, 'id' | 'family_id'>;
+
+const FIXED_COLORS = ['#F031FE', '#31A5FE', '#FE9D00'] as const;
+
+const initialMembers: MemberForm[] = [
+  { name: '', birthday: '', color: FIXED_COLORS[0] }, // メンバー1
+  { name: '', birthday: '', color: FIXED_COLORS[1] }, // メンバー2
+  { name: '', birthday: '', color: FIXED_COLORS[2] }, // メンバー3
+];
+
 export default function FamilyRegisterPage() {
+  const [groupName, setGroupName] = useState('');
+  // 初期値もコピーして入れる（安全）
+  const [members, setMembers] = useState<MemberForm[]>(
+    initialMembers.map((m) => ({ ...m }))
+  );
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const updateMember = (idx: number, patch: Partial<MemberForm>) => {
+    setMembers((prev) =>
+      prev.map((m, i) => (i === idx ? { ...m, ...patch } : m))
+    );
+  };
+
+  // 色は固定で必ず入るので、必須チェックは name と birthday だけでOK
+  const isValid = useMemo(() => {
+    return members.every((m) => m.name.trim() && m.birthday.trim());
+  }, [members]);
+
+  const onSubmit = async () => {
+    setError(null);
+
+    if (!isValid) {
+      setError('未入力の項目があります（ニックネーム／誕生日は必須）');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000';
+
+      // 1) family作成（グループ名）
+      const familyRes = await fetch(`${apiBase}/api/families`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          // 認証を後で入れるならここ
+          // Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: groupName.trim() || null }),
+      });
+
+      if (!familyRes.ok) {
+        const text = await familyRes.text();
+        throw new Error(`families作成に失敗: HTTP ${familyRes.status} ${text}`);
+      }
+
+      const family = await familyRes.json();
+      const familyId: string = family.id;
+
+      // 2) users作成（3人分）
+      for (const m of members) {
+        const userRes = await fetch(`${apiBase}/api/users`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            // Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            family_id: familyId,
+            ...m, // name, birthday, color
+          }),
+        });
+
+        if (!userRes.ok) {
+          const text = await userRes.text();
+          throw new Error(`users作成に失敗: HTTP ${userRes.status} ${text}`);
+        }
+      }
+
+      alert('登録できました！');
+      setGroupName('');
+      // リセットはコピーして戻す（参照使い回し回避）
+      setMembers(initialMembers.map((m) => ({ ...m })));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '登録に失敗しました');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="mx-auto w-full max-w-3xl">
-        {/* タイトル */}
-        <h1 className="mb-6 text-center text-2xl font-bold text-gray-900">
-          家族を登録しよう！
-        </h1>
+      <div className="mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+            家族を登録しよう！
+          </h1>
+        </div>
 
         {/* グループ名 */}
-        <div className="mb-6">
-          <label className="mb-1 block text-sm font-medium text-gray-700">
+        <div className="mt-8 flex items-center gap-4">
+          <label className="w-24 shrink-0 text-sm font-medium text-gray-700">
             グループ名
           </label>
           <input
-            type="text"
-            placeholder=""
-            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+            value={groupName}
+            onChange={(e) => setGroupName(e.target.value)}
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </div>
 
-        {/* メンバー1 */}
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <h2 className="mb-4 text-sm font-semibold text-gray-800">
-            メンバー1
-          </h2>
+        {/* メンバー（固定3つ） */}
+        <div className="mt-6 space-y-4">
+          {members.map((m, idx) => (
+            <section
+              key={idx}
+              className={`rounded-lg border bg-white p-4 ${
+                idx === 0
+                  ? 'border-blue-500 ring-2 ring-blue-100'
+                  : 'border-gray-200'
+              }`}
+            >
+              <h2 className="text-sm font-semibold text-gray-800">
+                メンバー{idx + 1}
+              </h2>
 
-          {/* ニックネーム */}
-          <div className="mb-4">
-            <label className="mb-1 block text-xs font-medium text-gray-600">
-              ニックネーム
-            </label>
-            <input
-              type="text"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-            />
-          </div>
+              <div className="mt-3 grid grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    ニックネーム<span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    value={m.name}
+                    onChange={(e) =>
+                      updateMember(idx, { name: e.target.value })
+                    }
+                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
 
-          {/* 誕生日 */}
-          <div className="mb-4">
-            <label className="mb-1 block text-xs font-medium text-gray-600">
-              誕生日
-            </label>
-            <input
-              type="date"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-            />
-          </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    誕生日<span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={m.birthday}
+                    onChange={(e) =>
+                      updateMember(idx, { birthday: e.target.value })
+                    }
+                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
 
-          {/* カラー */}
-          <div>
-            <label className="mb-1 block text-xs font-medium text-gray-600">
-              カラー
-            </label>
-            <input
-              type="text"
-              placeholder="例: blue"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-            />
-          </div>
+                {/* 色は固定（表示のみ・編集不可） */}
+                <div>
+                  <label className="block text-xs font-medium text-gray-600">
+                    カラー
+                  </label>
+
+                  <div className="mt-1 flex items-center gap-3 rounded-md border border-gray-300 px-3 py-2">
+                    <span
+                      className="h-5 w-5 rounded-full border border-gray-200"
+                      style={{ backgroundColor: m.color }}
+                      aria-label={`color ${m.color}`}
+                    />
+                    <span className="text-sm text-gray-700">{m.color}</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+
+        {/* エラー */}
+        {error && (
+          <p className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        {/* 登録 */}
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={onSubmit}
+            disabled={submitting}
+            className="w-full rounded-md bg-slate-700 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting ? '登録中...' : '登録する'}
+          </button>
         </div>
       </div>
     </div>
   );
 }
-
