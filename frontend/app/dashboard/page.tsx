@@ -1,12 +1,13 @@
-//UI-004：記録集計画面
+// app/dashboard/page.tsx
+// UI-004：記録集計画面
 'use client';
 
-// app/dashboard/page.tsx
 import React from 'react';
 import Calendar from '@/components/calendar/Calendar';
 import AppShell from '@/components/common/AppShell';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import AchievementPopup from '@/components/point/AchievementPopup';
+import FamilyPointPieChart from '@/components/point/FamilyPointPieChart';
 
 const DashboardPage: React.FC = () => {
   return (
@@ -14,6 +15,7 @@ const DashboardPage: React.FC = () => {
       <div className="home-bg">
         <AppShell>
           <div className="p-4">
+            <FamilyPointPieChart />
             <Calendar />
             <AchievementPopup />
           </div>
