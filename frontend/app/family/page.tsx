@@ -111,7 +111,7 @@ export default function FamilyRegisterPage() {
     <ProtectedRoute>
       <div className="home-bg">
         <AppShell>
-          <div className="flex items-center justify-center">
+          <div className="flex min-h-[calc(100vh-80px)] items-center justify-center p-4">
             {showSuccess && (
               <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
                 <SuccessAlert
