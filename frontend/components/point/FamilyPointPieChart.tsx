@@ -39,14 +39,19 @@ export default function FamilyPointPieChart() {
   // frontend で使うのは camelCase に変換後の型のみ
   const [data, setData] = useState<ActivityPointSummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const fetchSummary = async () => {
+    try {
+      setLoading(true);
+      setError(null); // 再試行時にエラーをクリア
 
-  useEffect(() => {
-    const fetchSummary = async () => {
-      // Firebase から JWT を取得
       const token = await getCurrentToken();
-      if (!token) return;
+      if (!token) {
+        throw new Error(
+          'ログインセッションが切れました。再ログインしてください。'
+        );
+      }
 
-      // activity-summary API を呼び出し
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/activity-summary`,
         {
@@ -54,6 +59,16 @@ export default function FamilyPointPieChart() {
           cache: 'no-store',
         }
       );
+
+      if (!res.ok) {
+        // ステータスコードに応じたメッセージ分岐
+        if (res.status === 401) throw new Error('認証に失敗しました。');
+        if (res.status === 404)
+          throw new Error('データが見つかりませんでした。');
+        throw new Error(
+          'データの取得に失敗しました。時間をおいて再度お試しください。'
+        );
+      }
 
       // backend レスポンスは RawActivitySummary 型として受け取る
       const json: RawActivitySummary = await res.json();
@@ -79,17 +94,43 @@ export default function FamilyPointPieChart() {
 
       // 変換後データを state に保存
       setData(converted);
+    } catch (err) {
+      console.error('Fetch error:', err);
+      setError(
+        err instanceof Error ? err.message : '予期せぬエラーが発生しました'
+      );
+    } finally {
       setLoading(false);
-    };
+    }
+  };
 
+  useEffect(() => {
     fetchSummary();
   }, []);
 
-  // ローディング中表示
-  if (loading) return <p>読み込み中...</p>;
+  // ローディング中
+  if (loading)
+    return (
+      <div className="flex justify-center p-10">
+        <div className="animate-spin h-8 w-8 border-4 border-blue-500 rounded-full border-t-transparent"></div>
+      </div>
+    );
 
-  // データ取得失敗時
-  if (!data) return <p>データが取得できませんでした</p>;
+  // エラー発生時（リトライボタン付き）
+  if (error)
+    return (
+      <div className="rounded-xl bg-red-50 p-6 text-center border border-red-200">
+        <p className="text-red-600 mb-4">{error}</p>
+        <button
+          onClick={() => fetchSummary()}
+          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+        >
+          再試行する
+        </button>
+      </div>
+    );
+
+  if (!data) return null;
 
   const total = data.family.familyTotalPoint;
   const goal = data.family.goal;
@@ -127,7 +168,7 @@ export default function FamilyPointPieChart() {
           </p>
 
           {/* ResponsiveContainerを使う場合は、高さ(height)の指定が必須です */}
-          <div className="w-full h-[300px]">
+          <div className="w-full h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
