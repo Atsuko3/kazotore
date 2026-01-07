@@ -89,9 +89,7 @@ export default function FamilyRegisterPage() {
           throw new Error(`users作成に失敗: HTTP ${userRes.status} ${text}`);
         }
       }
-
-      alert('登録できました！');
-      console.log('✅ 家族作成が成功しました');
+      console.log('✅ 家族登録が成功しました');
 
       //家族登録済みか確認するために追加
       localStorage.setItem('familyRegistered, true');
