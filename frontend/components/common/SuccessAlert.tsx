@@ -39,9 +39,8 @@ export default function SuccessAlert({
     };
   }, [autoClose, autoCloseDuration, onClose]);
 
-  let bgClass = 'bg-[#2FA4B9]';
+  let bgClass = 'bg-blue-500';
   if (color === 'red') bgClass = 'bg-[#FA6A6A]';
-  if (color === 'blue') bgClass = 'bg-[#2FA4B9]';
   if (color === 'yellow') bgClass = 'bg-[#F2D97E]';
 
   const renderIcon = () => {
@@ -59,9 +58,7 @@ export default function SuccessAlert({
       <div className="container flex items-center justify-between px-6 py-4 mx-auto">
         <div className="flex items-center">
           {renderIcon()}
-          <p className={`font-medium ${icon === 'check' ? '' : 'ml-3'}`}>
-            {message}
-          </p>
+          <p className="font-medium ml-5">{message}</p>
         </div>
 
         {onClose && (
