@@ -1,0 +1,176 @@
+// frontend/components/point/FamilyPointPieChart.tsx
+'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Label,
+} from 'recharts';
+
+import { getCurrentToken } from '@/lib/firebase/auth';
+import type { ActivityPointSummary } from '@/types';
+import PointDisplay from './PointDisplay';
+
+// backend から返ってくるレスポンスの「そのままの形」
+// snake_case → camelCase 変換専用で使用する
+type RawActivitySummary = {
+  personal: {
+    user_id: string;
+    point: number;
+  };
+  family: {
+    family_total_point: number;
+    goal: number;
+    members: {
+      user_id: string;
+      name: string;
+      color: string;
+      point: number;
+    }[];
+  };
+  just_achieved: boolean;
+};
+
+export default function FamilyPointPieChart() {
+  // frontend で使うのは camelCase に変換後の型のみ
+  const [data, setData] = useState<ActivityPointSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSummary = async () => {
+      // Firebase から JWT を取得
+      const token = await getCurrentToken();
+      if (!token) return;
+
+      // activity-summary API を呼び出し
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/activity-summary`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        }
+      );
+
+      // backend レスポンスは RawActivitySummary 型として受け取る
+      const json: RawActivitySummary = await res.json();
+
+      // snake_case → camelCase に変換（境界はここだけ）
+      const converted: ActivityPointSummary = {
+        personal: {
+          userId: json.personal.user_id,
+          point: json.personal.point,
+        },
+        family: {
+          familyTotalPoint: json.family.family_total_point,
+          goal: json.family.goal,
+          members: json.family.members.map((m) => ({
+            userId: m.user_id,
+            userName: m.name,
+            color: m.color,
+            point: m.point,
+          })),
+        },
+        justAchieved: json.just_achieved,
+      };
+
+      // 変換後データを state に保存
+      setData(converted);
+      setLoading(false);
+    };
+
+    fetchSummary();
+  }, []);
+
+  // ローディング中表示
+  if (loading) return <p>読み込み中...</p>;
+
+  // データ取得失敗時
+  if (!data) return <p>データが取得できませんでした</p>;
+
+  const total = data.family.familyTotalPoint;
+  const goal = data.family.goal;
+
+  // 「残り」の値を計算（目標を超えている場合は0）
+  const remainingPoint = Math.max(0, goal - total);
+
+  // グラフ用データの作成
+  // 既存のメンバーデータに、グレーの「残り」枠を追加して1つの配列にする
+  const chartData = [
+    ...data.family.members,
+    {
+      userId: 'remaining-part',
+      userName: '目標まで残り',
+      point: remainingPoint,
+      color: '#f3f4f6', // gray-100（背景用のグレー）
+    },
+  ];
+
+  return (
+    <div className="space-y-6 p-4">
+      {/* 家族ポイント円グラフ */}
+      {/* flex-col で縦並び、md:flex-row でPC時に横並び */}
+      <div className="rounded-xl bg-white p-6 md:p-8 shadow flex flex-col md:flex-row gap-6">
+        {/* 1つ目のブロック：スマホでは幅100%、PCでは50% */}
+        <div className="w-full md:w-1/2">
+          {/* 個人ポイント表示 */}
+          <PointDisplay members={data.family.members} />
+        </div>
+
+        {/* 2つ目のブロック：スマホでは幅100%、PCでは50% */}
+        <div className="w-full md:w-1/2 flex flex-col items-center">
+          <p className="mb-2 text-base text-gray-500">
+            家族ポイント（{total}/{goal} pt）
+          </p>
+
+          {/* ResponsiveContainerを使う場合は、高さ(height)の指定が必須です */}
+          <div className="w-full h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={chartData} // 統合したデータを使用
+                  dataKey="point"
+                  nameKey="userName"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={70}
+                  outerRadius={100}
+                  // 目標達成後（remainingPointが0）は隙間をなくすと綺麗
+                  paddingAngle={remainingPoint > 0 ? 5 : 0}
+                  startAngle={90}
+                  endAngle={-270}
+                  isAnimationActive={true} // アニメーションを活かす
+                >
+                  {chartData.map((entry) => (
+                    <Cell key={entry.userId} fill={entry.color} stroke="none" />
+                  ))}
+
+                  <Label
+                    value={`${total}pt`}
+                    position="center"
+                    style={{
+                      fontSize: '24px',
+                      fontWeight: 'bold',
+                      fill: '#1f2937',
+                    }}
+                  />
+                </Pie>
+                <Tooltip
+                  // ツールチップで「残り」を表示したくない場合のフィルタ
+                  formatter={(value, name) =>
+                    name === '目標まで残り'
+                      ? [null, null]
+                      : [`${value}pt`, name]
+                  }
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
