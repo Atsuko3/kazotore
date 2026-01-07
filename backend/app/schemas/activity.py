@@ -9,7 +9,7 @@ from typing import Optional
 class ActivityCreate(BaseModel):
     user_id: str
     point: int
-    date: Optional[date] = None  # 記録日 未指定の場合は当日
+    date: date  # 記録日 未指定の場合は当日
         
 
 #  運動記録のレスポンス
