@@ -10,20 +10,17 @@ class UserCreate(BaseModel):
     name: str
     color: str
     birthday: date
-
-    # 母かどうか（母だけ firebase_uid をJWTから入れるため）
-    is_mother: bool = False
+    firebase_uid: Optional[str] = None
 
 
 # 返す形（登録後に返すユーザー情報）
 class UserOut(BaseModel):
     id: str
     family_id: str
-    firebase_uid: Optional[str] = None
     name: str
     color: str
     birthday: date
-    created_at: Optional[datetime] = None
+    firebase_uid: Optional[str] = None
 
     class Config:
         from_attributes = True
