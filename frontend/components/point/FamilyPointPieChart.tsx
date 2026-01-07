@@ -164,11 +164,11 @@ export default function FamilyPointPieChart() {
         {/* 2つ目のブロック：スマホでは幅100%、PCでは50% */}
         <div className="w-full md:w-1/2 flex flex-col items-center">
           <p className="mb-2 text-base text-gray-500">
-            家族ポイント（{total}/{goal} pt）
+            ポイント達成状況（{total}/{goal} pt）
           </p>
 
           {/* ResponsiveContainerを使う場合は、高さ(height)の指定が必須です */}
-          <div className="w-full h-[280px]">
+          <div className="w-full h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -199,14 +199,8 @@ export default function FamilyPointPieChart() {
                     }}
                   />
                 </Pie>
-                <Tooltip
-                  // ツールチップで「残り」を表示したくない場合のフィルタ
-                  formatter={(value, name) =>
-                    name === '目標まで残り'
-                      ? [null, null]
-                      : [`${value}pt`, name]
-                  }
-                />
+                {/* ツールチップを表示しないように設定 */}
+                <Tooltip content={() => null} />
               </PieChart>
             </ResponsiveContainer>
           </div>
