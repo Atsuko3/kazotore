@@ -1,6 +1,7 @@
 // 運動記録画面（UI-005）の記録フォーム
 
 'use client';
+console.log('ActivityRecordForm RENDERED');
 
 import { useState } from 'react';
 import PointSelector from './PointSelector';
@@ -16,14 +17,20 @@ type RecordState = {
 //props：家族メンバー一覧
 type ActivityRecordFormProps = {
   users: User[];
+  date: string;
 };
 
 // UI-005：運動記録画面の記録フォーム
 export default function ActivityRecordForm({
-  users,
+  users = [],
+  date,
 }: ActivityRecordFormProps) {
   const [records, setRecords] = useState<Record<string, RecordState>>({});
 
+  if (!users || users.length === 0) {
+    return <div>ユーザーを読み込み中...</div>;
+  }
+  
   // ポイントが選択されたとき
   const handlePointChange = (userId: string, point: number) => {
     setRecords((prev) => ({
@@ -46,17 +53,17 @@ export default function ActivityRecordForm({
     const activity: Activity = {
       user_id: userId,
       point,
-      date: new Date().toISOString().slice(0, 10),
+      date: date,
     };
-
+    console.log(activity)
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/activity`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(activity),
+        },
+        body: JSON.stringify(activity),
       }
     );
 
