@@ -10,6 +10,7 @@ import { useState } from 'react';
 
 const navItems = [
   { label: 'HOME', href: '/dashboard' },
+  { label: '家族管理', href: '/family' },
   { label: '記録', href: '/activity' },
   { label: '運動メニュー', href: '/menu' },
 ];

@@ -3,10 +3,13 @@
 
 import { useMemo, useState } from 'react';
 import type { User } from '@/types/user';
+import AppShell from '@/components/common/AppShell';
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import SuccessAlert from '@/components/common/SuccessAlert';
 
 type MemberForm = Omit<User, 'id' | 'family_id'>;
 
-const FIXED_COLORS = ['#F031FE', '#31A5FE', '#FE9D00'] as const;
+const FIXED_COLORS = ['#FA6A6A', '#69D95F', '#F2D97E'] as const;
 
 const initialMembers: MemberForm[] = [
   { name: '', birthday: '', color: FIXED_COLORS[0] }, // メンバー1
@@ -22,6 +25,7 @@ export default function FamilyRegisterPage() {
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const updateMember = (idx: number, patch: Partial<MemberForm>) => {
     setMembers((prev) =>
@@ -85,8 +89,14 @@ export default function FamilyRegisterPage() {
           throw new Error(`users作成に失敗: HTTP ${userRes.status} ${text}`);
         }
       }
+      console.log('✅ 家族登録が成功しました');
 
-      alert('登録できました！');
+      //家族登録済みか確認するために追加
+      localStorage.setItem('familyRegistered, true');
+      console.log('✅ 家族登録完了フラグ保存');
+
+      setShowSuccess(true);
+
       setGroupName('');
       // リセットはコピーして戻す（参照使い回し回避）
       setMembers(initialMembers.map((m) => ({ ...m })));
@@ -98,108 +108,124 @@ export default function FamilyRegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10">
-      <div className="mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-            家族を登録しよう！
-          </h1>
-        </div>
-
-        {/* グループ名 */}
-        <div className="mt-8 flex items-center gap-4">
-          <label className="w-24 shrink-0 text-sm font-medium text-gray-700">
-            グループ名
-          </label>
-          <input
-            value={groupName}
-            onChange={(e) => setGroupName(e.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
-
-        {/* メンバー（固定3つ） */}
-        <div className="mt-6 space-y-4">
-          {members.map((m, idx) => (
-            <section
-              key={idx}
-              className={`rounded-lg border bg-white p-4 ${
-                idx === 0
-                  ? 'border-blue-500 ring-2 ring-blue-100'
-                  : 'border-gray-200'
-              }`}
-            >
-              <h2 className="text-sm font-semibold text-gray-800">
-                メンバー{idx + 1}
-              </h2>
-
-              <div className="mt-3 grid grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-gray-600">
-                    ニックネーム<span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    value={m.name}
-                    onChange={(e) =>
-                      updateMember(idx, { name: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-600">
-                    誕生日<span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={m.birthday}
-                    onChange={(e) =>
-                      updateMember(idx, { birthday: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                {/* 色は固定（表示のみ・編集不可） */}
-                <div>
-                  <label className="block text-xs font-medium text-gray-600">
-                    カラー
-                  </label>
-
-                  <div className="mt-1 flex items-center gap-3 rounded-md border border-gray-300 px-3 py-2">
-                    <span
-                      className="h-5 w-5 rounded-full border border-gray-200"
-                      style={{ backgroundColor: m.color }}
-                      aria-label={`color ${m.color}`}
-                    />
-                    <span className="text-sm text-gray-700">{m.color}</span>
-                  </div>
-                </div>
+    <ProtectedRoute>
+      <div className="home-bg">
+        <AppShell>
+          <div className="flex min-h-[calc(100vh-80px)] items-center justify-center p-4">
+            {showSuccess && (
+              <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
+                <SuccessAlert
+                  message="ログインに成功しました！"
+                  onClose={() => setShowSuccess(false)}
+                />
               </div>
-            </section>
-          ))}
-        </div>
+            )}
+            <div className="mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+              <div className="text-center">
+                <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+                  家族を登録しよう！
+                </h1>
+              </div>
 
-        {/* エラー */}
-        {error && (
-          <p className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
+              {/* グループ名 */}
+              <div className="mt-8 flex items-center gap-4">
+                <label className="w-24 shrink-0 text-sm font-medium text-gray-700">
+                  グループ名
+                </label>
+                <input
+                  value={groupName}
+                  onChange={(e) => setGroupName(e.target.value)}
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
 
-        {/* 登録 */}
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={submitting}
-            className="w-full rounded-md bg-slate-700 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting ? '登録中...' : '登録する'}
-          </button>
-        </div>
+              {/* メンバー（固定3つ） */}
+              <div className="mt-6 space-y-4">
+                {members.map((m, idx) => (
+                  <section
+                    key={idx}
+                    className={`rounded-lg border bg-white p-4 ${
+                      idx === 0
+                        ? 'border-blue-500 ring-2 ring-blue-100'
+                        : 'border-gray-200'
+                    }`}
+                  >
+                    <h2 className="text-sm font-semibold text-gray-800">
+                      メンバー{idx + 1}
+                    </h2>
+
+                    <div className="mt-3 grid grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">
+                          ニックネーム<span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          value={m.name}
+                          onChange={(e) =>
+                            updateMember(idx, { name: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">
+                          誕生日<span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="date"
+                          value={m.birthday}
+                          onChange={(e) =>
+                            updateMember(idx, { birthday: e.target.value })
+                          }
+                          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        />
+                      </div>
+
+                      {/* 色は固定（表示のみ・編集不可） */}
+                      <div>
+                        <label className="block text-xs font-medium text-gray-600">
+                          カラー
+                        </label>
+
+                        <div className="mt-1 flex items-center gap-3 rounded-md border border-gray-300 px-3 py-2">
+                          <span
+                            className="h-5 w-5 rounded-full border border-gray-200"
+                            style={{ backgroundColor: m.color }}
+                            aria-label={`color ${m.color}`}
+                          />
+                          <span className="text-sm text-gray-700">
+                            {m.color}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                ))}
+              </div>
+
+              {/* エラー */}
+              {error && (
+                <p className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
+
+              {/* 登録 */}
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={onSubmit}
+                  disabled={submitting}
+                  className="w-full rounded-md bg-slate-700 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitting ? '登録中...' : '登録する'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </AppShell>
       </div>
-    </div>
+    </ProtectedRoute>
   );
 }

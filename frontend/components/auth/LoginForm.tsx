@@ -44,8 +44,22 @@ export default function LoginForm() {
       localStorage.setItem('idToken', token);
       console.log('✅ JWT保存成功');
 
-      console.log('ダッシュボードにリダイレクト');
-      router.push('/dashboard');
+      const familyRegistered = localStorage.getItem('familyRegistered');
+      console.log('家族登録状況:', familyRegistered);
+
+      if (familyRegistered === 'true') {
+        console.log('家族登録済み → ダッシュボードにリダイレクト');
+
+        setTimeout(() => {
+          router.push('/dashboard');
+        }, 1000);
+      } else {
+        console.log('家族未登録 → 家族登録画面へリダイレクト');
+
+        setTimeout(() => {
+          router.push('/family');
+        }, 1000);
+      }
 
       setShowSuccess(true);
     } catch (error) {
