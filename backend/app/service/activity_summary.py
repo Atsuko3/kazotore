@@ -1,7 +1,12 @@
 from uuid import UUID
+from datetime import date, datetime
 from typing import List, Dict
-
 from sqlalchemy.orm import Session
+from sqlalchemy import func
+
+from app.models.user import User
+from app.models.family import Family
+from app.models.activity import Activity
 
 from app.schemas.activity_summary import (
     ActivitySummaryResponse,
@@ -10,13 +15,10 @@ from app.schemas.activity_summary import (
     ActivitySummaryMember,
 )
 
-# TODO: 後で users / activities / families model を import
-# from app.models.user import User
-# from app.models.activity import Activity
-# from app.models.family import Family
-
-
 FAMILY_GOAL_POINT = 100
+
+# テストユーザーの firebase_uid（あなたが提供したもの）
+TEST_FIREBASE_UID = "dev_tanaka_father_uid"
 
 
 def get_activity_summary(
@@ -24,117 +26,126 @@ def get_activity_summary(
     current_user_uid: str,
 ) -> ActivitySummaryResponse:
     """
-    UI-004 家族ポイント集計サービス
-
-    仕様:
-    - families.created_at 以降の activity を集計
-    - 1日1人1回までの activity を対象
-    - 家族合算は最大 100pt
-    - members.point は family 合算に使われた分のみ
-    - 100pt 達成時、families.created_at を更新（ここでは未実装）
+    Activity Summary API（本番ロジック + テストユーザー紐づけ）
     """
 
-    # ------------------------------------------------------------------
-    # 1. current_user_uid から family_id を取得（今は仮）
-    # ------------------------------------------------------------------
-    # TODO: users テーブルから取得
-    # user = db.query(User).filter(User.firebase_uid == current_user_uid).first()
-    # family_id = user.family_id
+    # ---------------------------------------------------------
+    # 1. Firebase UID → DB の user を取得
+    # ---------------------------------------------------------
+    user = db.query(User).filter(User.firebase_uid == current_user_uid).first()
 
-    family_id = UUID("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")  # 仮
+    # ---------------------------------------------------------
+    # 2. DB に存在しない場合 → テストユーザーに紐づける（暫定）
+    # ---------------------------------------------------------
+    if not user:
+        user = db.query(User).filter(User.firebase_uid == TEST_FIREBASE_UID).first()
+        if not user:
+            raise ValueError("テストユーザーが DB に存在しません。")
 
-    # ------------------------------------------------------------------
-    # 2. family の基準日（created_at）を取得（今は仮）
-    # ------------------------------------------------------------------
-    # family = db.query(Family).filter(Family.id == family_id).first()
-    # base_date = family.created_at
+    family_id = user.family_id
 
-    # 仮の基準日
-    base_date = None
+    # ---------------------------------------------------------
+    # 3. family を取得
+    # ---------------------------------------------------------
+    family = db.query(Family).filter(Family.id == family_id).first()
+    if not family:
+        raise ValueError("Family not found")
 
-    # ------------------------------------------------------------------
-    # 3. activities を取得（今はダミー）
-    # ------------------------------------------------------------------
-    # TODO: 実装例
-    #
-    # activities = (
-    #     db.query(Activity)
-    #     .filter(
-    #         Activity.family_id == family_id,
-    #         Activity.created_at >= base_date,
-    #     )
-    #     .all()
-    # )
+    base_date = family.last_reset_at.date()
 
-    # ダミーデータ（user_id, name, color, point）
-    raw_points = [
-        {
-            "user_id": UUID("11111111-1111-1111-1111-111111111111"),
-            "name": "Alice",
-            "color": "#FF6B6B",
-            "point": 40,
-        },
-        {
-            "user_id": UUID("22222222-2222-2222-2222-222222222222"),
-            "name": "Bob",
-            "color": "#4D96FF",
-            "point": 35,
-        },
-        {
-            "user_id": UUID("33333333-3333-3333-3333-333333333333"),
-            "name": "Carol",
-            "color": "#6BCB77",
-            "point": 25,
-        },
-    ]
+    # ---------------------------------------------------------
+    # 4. family の全ユーザーを取得
+    # ---------------------------------------------------------
+    users = db.query(User).filter(User.family_id == family_id).all()
+    user_map = {u.id: u for u in users}
 
-    # ------------------------------------------------------------------
-    # 4. family 合算 100pt までに制限
-    # ------------------------------------------------------------------
+    if not user_map:
+        return ActivitySummaryResponse(
+            personal=PersonalActivitySummary(user_id=user.id, point=0),
+            family=FamilyActivitySummary(family_total_point=0, members=[]),
+            just_achieved=False,
+        )
+
+    # ---------------------------------------------------------
+    # 5. activities を取得（1日1人1回 → 最大ポイント）
+    # ---------------------------------------------------------
+    activities = (
+        db.query(
+            Activity.user_id,
+            Activity.date,
+            func.max(Activity.point).label("point")
+        )
+        .filter(
+            Activity.user_id.in_(user_map.keys()),
+            Activity.date >= base_date,
+        )
+        .group_by(Activity.user_id, Activity.date)
+        .all()
+    )
+
+    # ---------------------------------------------------------
+    # 6. ユーザーごとに合計ポイントを集計
+    # ---------------------------------------------------------
+    raw_points: Dict[str, int] = {}
+
+    for a in activities:
+        raw_points.setdefault(a.user_id, 0)
+        raw_points[a.user_id] += a.point
+
+    # ---------------------------------------------------------
+    # 7. family 合算 100pt までに制限
+    # ---------------------------------------------------------
     members: List[ActivitySummaryMember] = []
     family_total = 0
 
-    for data in raw_points:
+    for u in users:
+        point = raw_points.get(u.id, 0)
         if family_total >= FAMILY_GOAL_POINT:
             break
 
         available = FAMILY_GOAL_POINT - family_total
-        used_point = min(data["point"], available)
+        used_point = min(point, available)
 
         members.append(
             ActivitySummaryMember(
-                user_id=data["user_id"],
-                name=data["name"],
-                color=data["color"],
+                user_id=u.id,
+                name=u.name,
+                color=u.color,
                 point=used_point,
             )
         )
 
         family_total += used_point
 
-    # ------------------------------------------------------------------
-    # 5. personal（current user の分）
-    # ------------------------------------------------------------------
-    # TODO: current_user_uid → user_id に変換
-    current_user_id = members[0].user_id  # 仮で先頭
+    # ---------------------------------------------------------
+    # 8. 100pt 達成した瞬間かどうか判定
+    # ---------------------------------------------------------
+    today = date.today()
+    just_achieved = False
 
-    personal_point = 0
-    for m in members:
-        if m.user_id == current_user_id:
-            personal_point = m.point
-            break
+    if family_total >= FAMILY_GOAL_POINT:
+        if family.last_reset_at.date() != today:
+            family.last_reset_at = datetime.now()
+            db.commit()
+            just_achieved = True
+
+    # ---------------------------------------------------------
+    # 9. personal（current user の分）
+    # ---------------------------------------------------------
+    personal_point = next((m.point for m in members if m.user_id == user.id), 0)
 
     personal = PersonalActivitySummary(
-        user_id=current_user_id,
+        user_id=user.id,
         point=personal_point,
     )
 
-    family = FamilyActivitySummary(
+    family_summary = FamilyActivitySummary(
         family_total_point=family_total,
         members=members,
     )
 
     return ActivitySummaryResponse(
         personal=personal,
-        family=family,
+        family=family_summary,
+        just_achieved=just_achieved,
     )

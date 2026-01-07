@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 # 運動メニューAPI
 from app.router.v1.activity_menu import router as activity_menu_router

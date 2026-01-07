@@ -1,19 +1,20 @@
 # backend/app/router/v1/activity_summary.py
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
 
-from fastapi import APIRouter
+from app.database import get_db
+from app.service.activity_summary import get_activity_summary
+from app.core.auth import get_current_user_uid
 
 router = APIRouter()
 
 @router.get("/activity-summary")
-def get_activity_summary():
-    return {
-        "family_total": 40,
-        "members": [
-            {
-                "user_id": "dummy",
-                "name": "テスト",
-                "point": 20,
-                "color": "#FF0000"
-            }
-        ]
-    }
+def activity_summary(
+    current_user_uid: str = Depends(get_current_user_uid),
+    db: Session = Depends(get_db),
+):
+    try:
+        return get_activity_summary(db=db, current_user_uid=current_user_uid)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+

@@ -1,5 +1,4 @@
 # backend/app/schemas/activity_summary.py
-
 from pydantic import BaseModel
 from uuid import UUID
 from typing import List
@@ -26,3 +25,4 @@ class FamilyActivitySummary(BaseModel):
 class ActivitySummaryResponse(BaseModel):
     personal: PersonalActivitySummary
     family: FamilyActivitySummary
+    just_achieved: bool # ← 追加
