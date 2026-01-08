@@ -32,6 +32,7 @@ export default function ActivityMenuPage() {
 
   return (
     <ProtectedRoute>
+      <div className="home-bg">
       <AppShell>
         <div style={{ padding: 16 }}>
           <h1 className="text-lg font-bold text-center">運動メニュー一覧</h1>
@@ -62,6 +63,7 @@ export default function ActivityMenuPage() {
           </div>
         </div>
       </AppShell>
+      </div>
     </ProtectedRoute>
   );
 }
