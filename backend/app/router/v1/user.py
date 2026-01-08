@@ -1,10 +1,12 @@
+from typing import Optional, List
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.router.deps import get_db
 from app.core.auth import get_current_user
 from app.schemas.user import UserCreate, UserOut
-from app.service.user import create_user
+from app.service.user import create_user, get_user_by_firebase_uid, get_family_members
 from app.models.user import User
 
 router = APIRouter()
@@ -58,3 +60,22 @@ def post_users(
         # family が存在しない場合
         raise HTTPException(status_code=404, detail="family not found")
 
+
+@router.get("/users/members", response_model=List[UserOut])
+def get_my_family_members(
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """
+    ログイン中のユーザーと同じ家族(family_id)のメンバーを一覧取得する
+    """
+    # 1. ログインしている人の firebase_uid を取得
+    firebase_uid = current_user.get("uid")
+    
+    # 2. DBからそのユーザーの情報を取得して family_id を特定
+    me = get_user_by_firebase_uid(db, firebase_uid)
+    if not me:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # 3. 同じ family_id を持つ全員を返す
+    return get_family_members(db, me.family_id)
