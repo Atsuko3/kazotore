@@ -14,7 +14,7 @@ const DashboardPage: React.FC = () => {
     <ProtectedRoute>
       <div className="home-bg">
         <AppShell>
-          <div className="p-4 max-w-4xl mx-auto space-y-6">
+          <div className="p-4 max-w-4xl mx-auto space-y-2">
             {/* メッセージエリア */}
             <div className="text-center pt-6">
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
