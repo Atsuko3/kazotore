@@ -51,32 +51,46 @@ export default function ActivityMenuPage() {
 
             {data && <MenuList data={data} />}
 
-            {/* 説明 */}
-            <div className="grid gap-4 md:grid-cols-2">
+            {/* 説明（縦並び） */}
+            <div className="flex flex-col gap-4">
+              {/* ポイント計算ルール */}
               <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                 <div className="flex items-start gap-3">
                   <div className="mt-1 h-6 w-6 rounded-full bg-blue-100 text-center text-sm leading-6 text-blue-700">
                     i
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-gray-600">ポイント計算ルール</p>
-                    <p className="text-sm leading-relaxed text-gray-600">
-                      ポイントは「メッツ（METs）×運動時間」を基準に、家族で続けやすいように調整して算出しています。
+                    <p className="text-sm font-medium text-gray-600">
+                      ポイント計算ルール
                     </p>
+                    <div className="space-y-1 text-sm leading-relaxed text-gray-600">
+                      <p>
+                        ポイントは「メッツ（METs）×運動時間」を基準に算出しています。
+                      </p>
+                      <p>
+                        家族で続けやすいように、負担が大きくなりすぎない形に調整しています。
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
 
+              {/* メッツとは */}
               <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                 <div className="flex items-start gap-3">
                   <div className="mt-1 h-6 w-6 rounded-full bg-orange-100 text-center text-sm leading-6 text-orange-700">
                     i
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-gray-600">メッツ（METs）とは？</p>
-                    <p className="text-sm leading-relaxed text-gray-600">
-                      身体活動の強さを表す指標です。座って安静にしている状態を「1メッツ」 として、活動が強いほど数値が大きくなります。
+                    <p className="text-sm font-medium text-gray-600">
+                      メッツ（METs）とは？
                     </p>
+                    <div className="space-y-1 text-sm leading-relaxed text-gray-600">
+                      <p>身体活動の強さを表す指標です。</p>
+                      <p>
+                        座って安静にしている状態を「1メッツ」とし、活動が強いほど数値が大きくなります。
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -88,3 +102,5 @@ export default function ActivityMenuPage() {
     </ProtectedRoute>
   );
 }
+
+
