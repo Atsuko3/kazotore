@@ -64,12 +64,12 @@ function ActivityContent() {
   }, []); // 初回レンダリング時のみ実行
 
   return (
-    <div className="space-y-6 p-4">
+    <div className="mx-auto mt-6 max-w-5xl space-y-6 p-4 md:mt-8 md:p-6">
       {/*タイトル・説明*/}
       <div>
-        <h1 className="text-lg font-bold">
+        <h1 className="text-center text-2xl font-bold text-gray-800">
           {selectedDate === new Date().toISOString().slice(0, 10) 
-            ? "運動のポイントを記録しよう！" 
+            ? "今日の運動のポイントを記録しよう！" 
             : `${selectedDate} の運動を記録中`}
         </h1>
       </div>
@@ -98,7 +98,7 @@ export default function ActivityPage() {
 
   return (
     <ProtectedRoute>
-      <div className="home-bg">
+      <div className="home-bg h-auto min-h-0 pb-10">
         <AppShell>
           {/* useSearchParamsを使うコンポーネントはSuspenseで囲むのがNext.jsの推奨ルール */}
           <Suspense fallback={<div className="p-4">読み込み中...</div>}>
