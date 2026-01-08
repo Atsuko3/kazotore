@@ -40,7 +40,7 @@ export default function FamilyPointPieChart() {
   const [data, setData] = useState<ActivityPointSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const fetchSummary = async () => {
+  const fetchSummary = async (retried = false) => {
     try {
       setLoading(true);
       setError(null); // 再試行時にエラーをクリア
@@ -60,9 +60,18 @@ export default function FamilyPointPieChart() {
         }
       );
 
+      // ステータスコードに応じたメッセージ分岐
+      if (res.status === 401) {
+        // まだリトライしていなければ、1回だけ再試行
+        if (!retried) {
+          await fetchSummary(true);
+          return;
+        }
+        // 2回目も401なら本当に認証エラー
+        throw new Error('認証に失敗しました。再ログインしてください。');
+      }
+
       if (!res.ok) {
-        // ステータスコードに応じたメッセージ分岐
-        if (res.status === 401) throw new Error('認証に失敗しました。');
         if (res.status === 404)
           throw new Error('データが見つかりませんでした。');
         throw new Error(
