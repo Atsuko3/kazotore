@@ -2,6 +2,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { getAuth } from 'firebase/auth'; // ID Token取得に必要
 import type { User } from '@/types/user';
 import AppShell from '@/components/common/AppShell';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
@@ -48,17 +49,27 @@ export default function FamilyRegisterPage() {
 
     setSubmitting(true);
     try {
+      // ★追加：Firebase ID Token を取得
+      const auth = getAuth();
+      const fbUser = auth.currentUser;
+      if (!fbUser) {
+        throw new Error('ログイン情報が取得できません（Firebase user が null）');
+      }
+      const token = await fbUser.getIdToken(false);
+
       const apiBase =
         process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000';
+
+      // 共通ヘッダー（★Authorization追加）
+      const headers: HeadersInit = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      };
 
       // 1) family作成（グループ名）
       const familyRes = await fetch(`${apiBase}/api/families`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          // 認証を後で入れるならここ
-          // Authorization: `Bearer ${token}`,
-        },
+        headers,
         body: JSON.stringify({ name: groupName.trim() || null }),
       });
 
@@ -74,10 +85,7 @@ export default function FamilyRegisterPage() {
       for (const m of members) {
         const userRes = await fetch(`${apiBase}/api/users`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            // Authorization: `Bearer ${token}`,
-          },
+          headers,
           body: JSON.stringify({
             family_id: familyId,
             ...m, // name, birthday, color
@@ -91,8 +99,8 @@ export default function FamilyRegisterPage() {
       }
       console.log('✅ 家族登録が成功しました');
 
-      //家族登録済みか確認するために追加
-      localStorage.setItem('familyRegistered, true');
+      // 家族登録済みか確認するために追加
+      localStorage.setItem('familyRegistered', 'true');
       console.log('✅ 家族登録完了フラグ保存');
 
       setShowSuccess(true);
@@ -115,7 +123,7 @@ export default function FamilyRegisterPage() {
             {showSuccess && (
               <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
                 <SuccessAlert
-                  message="ログインに成功しました！"
+                  message="家族登録に成功しました！"
                   onClose={() => setShowSuccess(false)}
                 />
               </div>
