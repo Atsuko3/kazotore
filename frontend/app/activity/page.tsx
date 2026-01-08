@@ -1,7 +1,7 @@
 // UI-005：運動メニューの参考資料・運動記録
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react'; // useEffect, useStateを追加
 import { useSearchParams } from 'next/navigation'; 
 import ActivityRecordForm from '@/components/activity/ActivityRecordForm';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
@@ -9,39 +9,60 @@ import ActivityMenuText from '@/components/activity/ActivityMenuText';
 import AppShell from '@/components/common/AppShell';
 import type { User } from "@/types";
 
-// 仮データ（DB / API が来たら差し替え）
-const users: User[] = [
-  {
-    id: '682e27e1-1cb2-4685-9c2b-98e8c08e1ae5',
-    family_id: 'b6f62fbb-3aed-4459-93d3-5ecacaedc795',
-    name: '田中一郎',
-    color: '#69D95F',
-    birthday: '1987-08-23',
-  },
-    {
-    id: '8350fc56-c436-47e3-b764-f5c47b924e51',
-    family_id: 'b6f62fbb-3aed-4459-93d3-5ecacaedc795',
-    name: '田中花子',
-    color: '#FA6A6A',
-    birthday: '1987-04-15',
-  },
-  {
-    id: 'b2920ce9-fb34-454f-b616-1827e55df575',
-    family_id: 'b6f62fbb-3aed-4459-93d3-5ecacaedc795',
-    name: '田中太郎',
-    color: '#F2D97E',
-    birthday: '2018-03-10',
-  },
-];
+// ✅ 認証関連の便利な関数をインポート
+import { getCurrentToken } from '@/lib/firebase/auth';
 
 // クエリパラメータを取得する内側のコンポーネント
 function ActivityContent() {
+  // --- 1. 日付取得ロジック (既存) ---
   const searchParams = useSearchParams();
-  
-  // URLの ?date=YYYY-MM-DD を取得。なければ今日の YYYY-MM-DD
   const selectedDate = searchParams.get('date') || new Date().toISOString().slice(0, 10);
   console.log("URLから取得した日付:", selectedDate);
-  
+
+  // --- 2. ユーザー一覧を保持するState (新規) ---
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // --- 3. APIから家族データを取得する処理 (新規) ---
+  useEffect(() => {
+    const fetchFamilyMembers = async () => {
+      try {
+        setLoading(true);
+
+        // JWTトークンを取得
+        const token = await getCurrentToken();
+        
+        if (!token) {
+          console.warn("ログインユーザーが見つからないため、取得をスキップしました");
+          return;
+        }
+
+        // バックエンドAPIを叩く
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/members`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          console.log("取得した家族メンバー:", data);
+          setUsers(data); // Stateにセット
+        } else {
+          console.error("家族メンバーの取得に失敗しました:", res.status);
+        }
+      } catch (error) {
+        console.error("API通信エラー:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFamilyMembers();
+  }, []); // 初回レンダリング時のみ実行
+
   return (
     <div className="space-y-6 p-4">
       {/*タイトル・説明*/}
@@ -58,8 +79,16 @@ function ActivityContent() {
         <ActivityMenuText />
       </div>
 
-      {/*運動記録フォーム：dateプロパティを追加*/}
-      <ActivityRecordForm users={users} date={selectedDate} />
+      {/* ローディング中はメッセージを表示し、
+        完了したら本物のデータを ActivityRecordForm に渡す
+      */}
+      {loading ? (
+        <div className="p-4 text-center text-sm text-gray-500">
+          メンバー情報を読み込み中...
+        </div>
+      ) : (
+        <ActivityRecordForm users={users} date={selectedDate} />
+      )}
     </div>
   );
 }
@@ -67,11 +96,11 @@ function ActivityContent() {
 export default function ActivityPage() {
   console.log('ActivityPage RENDERED');
 
-    return (
+  return (
     <ProtectedRoute>
       <div className="home-bg">
         <AppShell>
-          {/*useSearchParamsを使うコンポーネントはSuspenseで囲むのがNext.jsの推奨ルール*/}
+          {/* useSearchParamsを使うコンポーネントはSuspenseで囲むのがNext.jsの推奨ルール */}
           <Suspense fallback={<div className="p-4">読み込み中...</div>}>
             <ActivityContent />
           </Suspense>
