@@ -209,10 +209,7 @@ export default function FamilyRegisterPage() {
                             className="h-5 w-5 rounded-full border border-gray-200"
                             style={{ backgroundColor: m.color }}
                             aria-label={`color ${m.color}`}
-                          />
-                          <span className="text-sm text-gray-700">
-                            {m.color}
-                          </span>
+                          />                          
                         </div>
                       </div>
                     </div>
