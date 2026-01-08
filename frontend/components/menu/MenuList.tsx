@@ -17,7 +17,7 @@ export default function MenuList({ data, columns = 3 }: Props) {
       <table className="w-full border-collapse text-sm">
         {/* ヘッダー */}
         <thead>
-          <tr className="bg-amber-50/20 text-slate-700">
+          <tr className="bg-amber-50/10 text-slate-700">
             <th className="w-20 whitespace-nowrap border-r border-amber-200 px-4 py-3 text-center font-semibold">
               ポイント
             </th>
@@ -39,15 +39,15 @@ export default function MenuList({ data, columns = 3 }: Props) {
             const menus = byPoint.get(point) ?? [];
             const cells = Array.from({ length: columns }, (_, i) => menus[i]);
 
-            // ★ イエロー1色・最薄グラデーション
+            // ★ イエロー1色・淡いグラデーション
             const rowBg =
               point <= 4
-                ? "bg-amber-50/20"
+                ? "bg-amber-50/40"
                 : point <= 7
-                ? "bg-amber-100/20"
-                : "bg-amber-200/20";
+                ? "bg-amber-100/40"
+                : "bg-amber-200/40";
 
-            // ★ 枠線は消さず、視認性をキープ
+            // ★ 枠線は控えめに段階差のみ
             const borderColor =
               point <= 7 ? "border-amber-200" : "border-amber-300";
 
@@ -76,12 +76,11 @@ export default function MenuList({ data, columns = 3 }: Props) {
                   >
                     {m ? (
                       <div className="space-y-1">
-                        {/* メニュー名 */}
                         <div className="text-base font-medium text-slate-900">
                           {m.name}
                         </div>
 
-                        {/* 説明文：可読性を保つため濃さは維持 */}
+                        {/* 説明文 */}
                         <div className="min-h-[1.25rem] text-xs leading-relaxed text-slate-600">
                           {m.description && m.description.trim() !== ""
                             ? m.description
@@ -101,6 +100,8 @@ export default function MenuList({ data, columns = 3 }: Props) {
     </div>
   );
 }
+
+
 
 
 
