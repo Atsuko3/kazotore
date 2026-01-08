@@ -12,21 +12,25 @@ export default function MenuList({ data, columns = 3 }: Props) {
 
   const points = Array.from({ length: 10 }, (_, i) => i + 1);
 
+  // 罫線は「縦」と「横」を分けて、縦を薄くする
+  const borderY = "border-amber-200"; // 横線（行区切り）
+  const borderX = "border-amber-100"; // 縦線（列区切り）
+
   return (
-    <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+    <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-sm">
       <table className="w-full border-collapse text-sm leading-relaxed">
         {/* ヘッダー */}
         <thead>
-          <tr className="bg-amber-50/10 text-slate-700">
-            <th className="w-20 whitespace-nowrap border-r border-amber-100 px-4 py-3 text-center font-semibold">
+          <tr className="bg-amber-50/10 text-slate-600">
+            <th className={`w-20 whitespace-nowrap border-r ${borderX} px-4 py-3 text-center text-xs font-semibold`}>
               ポイント
             </th>
             {Array.from({ length: columns }).map((_, idx) => (
               <th
                 key={idx}
                 className={[
-                  "px-4 py-3 font-normal",
-                  idx < columns - 1 ? "border-r border-amber-100" : "",
+                  "px-4 py-3 text-xs font-normal",
+                  idx < columns - 1 ? `border-r ${borderX}` : "",
                 ].join(" ")}
               />
             ))}
@@ -42,34 +46,26 @@ export default function MenuList({ data, columns = 3 }: Props) {
             // 行の背景色（段階グラデーション）
             const rowBg =
               point <= 4
-                ? "bg-amber-50/40"
+                ? "bg-amber-50/30"
                 : point <= 7
-                ? "bg-amber-100/40"
-                : "bg-amber-200/40";
-
-            // 枠線（段階の雰囲気だけ少し変える）
-            const borderColor =
-              point <= 7 ? "border-amber-200" : "border-amber-300";
-
-            // 縦線は薄くして軽さを出す
-            const verticalBorder = "border-amber-100";
+                ? "bg-amber-100/30"
+                : "bg-amber-200/30";
 
             return (
               <tr
                 key={point}
                 className={[
-                  // ★ ヘッダー直下（ポイント1の上）だけ太線
+                  // ヘッダー直下だけ少し太くして段落を作る
                   point === 1 ? "border-t-2" : "border-t",
-                  "border-amber-200",
+                  borderY,
                 ].join(" ")}
               >
                 {/* ポイント列 */}
                 <td
                   className={[
-                    "w-20 px-4 py-3 text-center align-middle font-medium text-slate-700 border-r",
+                    `w-20 border-r ${borderX}`,
                     rowBg,
-                    borderColor,
-                    verticalBorder,
+                    "px-4 py-3.5 text-center align-middle font-medium text-slate-700",
                   ].join(" ")}
                 >
                   {point}
@@ -80,19 +76,19 @@ export default function MenuList({ data, columns = 3 }: Props) {
                   <td
                     key={idx}
                     className={[
-                      "px-4 py-3 align-top",
                       rowBg,
-                      idx < columns - 1 ? `border-r ${verticalBorder}` : "",
+                      "px-4 py-3.5 align-top",
+                      idx < columns - 1 ? `border-r ${borderX}` : "",
                     ].join(" ")}
                   >
                     {m ? (
                       <div className="space-y-1">
                         {/* メニュー名 */}
-                        <div className="text-[15px] font-medium text-slate-900">
+                        <div className="text-[15px] font-medium tracking-tight text-slate-900">
                           {m.name}
                         </div>
 
-                        {/* 説明文（読みやすさ重視で少し濃いまま） */}
+                        {/* 説明文 */}
                         <div className="min-h-[1.25rem] text-xs leading-relaxed text-slate-600">
                           {m.description && m.description.trim() !== ""
                             ? m.description
@@ -100,7 +96,8 @@ export default function MenuList({ data, columns = 3 }: Props) {
                         </div>
                       </div>
                     ) : (
-                      <div className="h-5" />
+                      // 空欄も高さを確保して行の見え方を揃える
+                      <div className="min-h-[2.25rem]" />
                     )}
                   </td>
                 ))}
@@ -112,6 +109,7 @@ export default function MenuList({ data, columns = 3 }: Props) {
     </div>
   );
 }
+
 
 
 
