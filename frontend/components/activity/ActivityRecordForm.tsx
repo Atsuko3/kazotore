@@ -7,6 +7,7 @@ import { useState } from 'react';
 import PointSelector from './PointSelector';
 import { Button } from '@/components/common/Button';
 import type { User, Activity } from '@/types';
+import { getCurrentToken } from '@/lib/firebase/auth';
 
 // 各メンバーの 今日の記録状態
 type RecordState = {
@@ -28,7 +29,7 @@ export default function ActivityRecordForm({
   const [records, setRecords] = useState<Record<string, RecordState>>({});
 
   if (!users || users.length === 0) {
-    return <div>ユーザーを読み込み中...</div>;
+    return <div className="p-4 text-center text-gray-500">表示できるメンバーがいません</div>;
   }
   
   // ポイントが選択されたとき
@@ -50,42 +51,39 @@ export default function ActivityRecordForm({
       return;
     }
   
-    const activity: Activity = {
-      user_id: userId,
-      point,
-      date: date,
-    };
-    console.log(activity)
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/activity`,
-      {
+    try {
+      const token = await getCurrentToken(); // トークン取得
+      const activity: Activity = {
+        user_id: userId,
+        point,
+        date: date,
+      };
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activity`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`, // トークン追加
         },
         body: JSON.stringify(activity),
-      }
-    );
+      });
 
-    if (!res.ok) {
-      alert('記録に失敗しました');
-      return;
+      if (!res.ok) throw new Error('保存に失敗しました');
+
+      const data = await res.json();
+      setRecords((prev) => ({
+        ...prev,
+        [userId]: { point, activityId: data.id },
+      }));
+
+      alert('運動記録を保存しました！');
+    } catch (error) {
+      console.error(error);
+      alert('エラーが発生しました');
     }
-
-    const data = await res.json();
-    // POST成功後DBのactivity.idを保存
-    setRecords((prev) => ({
-      ...prev,
-      [userId]: {
-        point,
-        activityId: data.id,
-      },
-    }));
-
-    alert('運動記録を保存しました！');
   };
 
-  // 更新（PUT /api/activity/{id}）
+  // 更新（PUT /api/activity/{id}）更新機能を単独で使いたい時用に残しておきます。
   // const handleUpdate = async (userId: string) => {
   //   const record = records[userId];
   //   if (!record?.activityId || !record.point) {
@@ -120,28 +118,29 @@ export default function ActivityRecordForm({
       return;
     }
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/activity/${activityId}`,
-      {
+    try {
+      const token = await getCurrentToken(); // トークン取得
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activity/${activityId}`, {
         method: 'DELETE',
-      }
-    );
+        headers: {
+          'Authorization': `Bearer ${token}`, // トークン追加
+        },
+      });
 
-    if (!res.ok) {
+      if (!res.ok) throw new Error('削除に失敗しました');
+
+      setRecords((prev) => {
+        const next = { ...prev };
+        delete next[userId];
+        return next;
+      });
+
+      alert('運動記録を削除しました！');
+    } catch (error) {
+      console.error(error);
       alert('削除に失敗しました');
-      return;
     }
-
-    // フロントの状態も削除
-    setRecords((prev) => {
-      const next = { ...prev };
-      delete next[userId];
-      return next;
-    });
-
-    alert('運動記録を削除しました！');
   };
-
 
 // UI
   return (
@@ -153,7 +152,7 @@ export default function ActivityRecordForm({
         return (
           <div
             key={user.id}
-            className="flex items-center gap-3 rounded border p-3"
+            className="flex items-center gap-3 rounded border bg-white p-4 py-6 shadow-sm"
           >
             {/* 色付き丸アイコン */}
             <div
