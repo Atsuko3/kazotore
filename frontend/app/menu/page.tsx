@@ -32,36 +32,75 @@ export default function ActivityMenuPage() {
 
   return (
     <ProtectedRoute>
-      <AppShell>
-        <div style={{ padding: 16 }}>
-          <h1 className="text-lg font-bold text-center">運動メニュー一覧</h1>
+      <div className="home-bg">
+        <AppShell>
+          <div className="mx-auto mt-6 max-w-5xl space-y-6 p-4 md:mt-8 md:p-6">
+            <h1 className="text-center text-2xl font-bold">運動メニュー一覧</h1>
 
-          {error && <p style={{ color: 'red' }}>エラー: {error}</p>}
-          {!error && data === null && <p>読み込み中...</p>}
+            {error && (
+              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                エラー: {error}
+              </div>
+            )}
 
-          {data && <MenuList data={data} />}
+            {!error && data === null && (
+              <div className="rounded-lg border bg-white/60 p-3 text-sm text-gray-600">
+                読み込み中...
+              </div>
+            )}
 
-          {/* 説明（仮） */}
-          <div style={{ marginTop: 16, display: 'flex', gap: 16 }}>
-            <div
-              style={{
-                border: '1px solid #ccc',
-                padding: 8,
-                marginBottom: 8,
-                flex: 1,
-              }}
-            >
-              <strong>ポイント計算ルール</strong>
-              <div>ポイントは運動の強度や時間をもとに算出しています。</div>
+            {data && <MenuList data={data} />}
+
+            {/* 説明（縦並び） */}
+            <div className="flex flex-col gap-4">
+              {/* ポイント計算ルール */}
+              <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 h-6 w-6 rounded-full bg-blue-100 text-center text-sm leading-6 text-blue-700">
+                    i
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-gray-600">
+                      ポイント計算ルール
+                    </p>
+                    <div className="space-y-1 text-sm leading-relaxed text-gray-600">
+                      <p>
+                        ポイントは「メッツ（METs）×運動時間」を基準に算出しています。
+                      </p>
+                      <p>
+                        家族で続けやすいように、負担が大きくなりすぎない形に調整しています。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* メッツとは */}
+              <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 h-6 w-6 rounded-full bg-orange-100 text-center text-sm leading-6 text-orange-700">
+                    i
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-gray-600">
+                      メッツ（METs）とは？
+                    </p>
+                    <div className="space-y-1 text-sm leading-relaxed text-gray-600">
+                      <p>身体活動の強さを表す指標です。</p>
+                      <p>
+                        座って安静にしている状態を「1メッツ」とし、活動が強いほど数値が大きくなります。
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div style={{ border: '1px solid #ccc', padding: 8, flex: 1 }}>
-              <strong>メッツ(METs)とは？</strong>
-              <div>身体活動の強さを表す指標です。</div>
-            </div>
           </div>
-        </div>
-      </AppShell>
+        </AppShell>
+      </div>
     </ProtectedRoute>
   );
 }
+
+
