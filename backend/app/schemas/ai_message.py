@@ -14,7 +14,6 @@ class AIMessageRequest(BaseModel):
 class AIMessageResponse(BaseModel):    
     message: str
     family_total: int
-    consecutive_days: int
 
     class Config:
         json_schema_extra = {
