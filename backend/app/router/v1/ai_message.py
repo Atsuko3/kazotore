@@ -76,12 +76,6 @@ async def get_ai_message(
 """
 
         print('✅ プロンプト生成完了')
-
-
-        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        # ステップ4: OpenAI API呼び出し
-        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
         print('OpenAI API呼び出し中...')
         
         response = client.chat.completions.create(
@@ -96,8 +90,6 @@ async def get_ai_message(
                     'content': prompt
                 }
             ],
-            max_tokens=150,
-            temperature=0.8,
         )
         
         # AIが生成したメッセージを取得
@@ -106,12 +98,7 @@ async def get_ai_message(
         
         print('✅ OpenAI APIからの応答受信完了')
         print(f'生成されたメッセージ: {message}')
-        print('=' * 80)
-        
-        
-        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-        # ステップ5: レスポンス返却
-        # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        print('=' * 20)
         
         return AIMessageResponse(
             message=message,
