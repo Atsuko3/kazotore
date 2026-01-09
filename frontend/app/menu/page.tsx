@@ -35,7 +35,12 @@ export default function ActivityMenuPage() {
       <div className="home-bg">
         <AppShell>
           <div className="mx-auto mt-6 max-w-5xl space-y-6 p-4 md:mt-8 md:p-6">
-            <h1 className="text-center text-2xl font-bold">運動メニュー一覧</h1>
+            <h1 className="text-center text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">今日の運動を選ぼう！</h1>
+            <p className="mt-2 text-sm font-medium text-gray-500 md:text-base text-center">
+              負荷の大きい運動ほど、高いポイントがゲットできます✨
+              <br />
+              詳しくはページ下部に記載
+            </p>
 
             {error && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -96,11 +101,39 @@ export default function ActivityMenuPage() {
               </div>
             </div>
 
+            {/* 厚労省リンク */}
+            <div className="pt-6 text-center text-xs text-gray-500">
+              <p className="mb-1">
+                ※ メッツについて詳しく知りたい方はこちら
+              </p>
+              <p>
+                参考資料：
+                <a
+                  href="https://kennet.mhlw.go.jp/information/information/dictionary/exercise/ys-004.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-1 text-blue-600 underline hover:text-blue-800"
+                >
+                  厚生労働省 e-ヘルスネット｜メッツ（METs）とは
+                </a>
+              </p>
+
+              <p className="mt-1">
+                メッツ表：
+                <a
+                href="https://kennet.mhlw.go.jp/tools/wp/wp-content/themes/targis_mhlw/pdf/mets.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-1 text-blue-600 underline hover:text-blue-800"
+              >
+                メッツ表（PDF）
+                </a>
+              </p>
+            </div>
+
           </div>
         </AppShell>
       </div>
     </ProtectedRoute>
   );
 }
-
-

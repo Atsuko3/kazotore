@@ -17,7 +17,7 @@ export default function MenuList({ data, columns = 3 }: Props) {
   const borderX = "border-amber-100"; // 縦線（列区切り）
 
   return (
-    <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-sm">
+    <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border border-amber-200/70 bg-white shadow-sm">
       <table className="w-full border-collapse text-sm leading-relaxed">
         {/* ヘッダー */}
         <thead>
@@ -109,25 +109,3 @@ export default function MenuList({ data, columns = 3 }: Props) {
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
