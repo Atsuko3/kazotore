@@ -2,6 +2,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation'; 
 import { getAuth } from 'firebase/auth'; // ID Token取得に必要
 import type { User } from '@/types/user';
 import AppShell from '@/components/common/AppShell';
@@ -19,6 +20,8 @@ const initialMembers: MemberForm[] = [
 ];
 
 export default function FamilyRegisterPage() {
+  const router = useRouter(); 
+
   const [groupName, setGroupName] = useState('');
   // 初期値もコピーして入れる（安全）
   const [members, setMembers] = useState<MemberForm[]>(
@@ -104,6 +107,11 @@ export default function FamilyRegisterPage() {
       console.log('✅ 家族登録完了フラグ保存');
 
       setShowSuccess(true);
+
+      // 成功アラートを一瞬表示してから遷移（1秒後）
+      setTimeout(() => {
+        router.push('/dashboard');
+      }, 1000);
 
       setGroupName('');
       // リセットはコピーして戻す（参照使い回し回避）
@@ -201,10 +209,7 @@ export default function FamilyRegisterPage() {
                             className="h-5 w-5 rounded-full border border-gray-200"
                             style={{ backgroundColor: m.color }}
                             aria-label={`color ${m.color}`}
-                          />
-                          <span className="text-sm text-gray-700">
-                            {m.color}
-                          </span>
+                          />                          
                         </div>
                       </div>
                     </div>
