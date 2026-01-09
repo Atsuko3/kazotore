@@ -13,13 +13,13 @@ class AIMessageRequest(BaseModel):
 
 class AIMessageResponse(BaseModel):    
     message: str
-    total_points: int
+    family_total: int
     consecutive_days: int
 
     class Config:
         json_schema_extra = {
             'example': {
                 'message': '本日も運動を継続していて素晴らしいです！この調子で頑張りましょう💪',
-                'total_points': 50
+                'family_total': 50
             }
         }
