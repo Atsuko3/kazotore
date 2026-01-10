@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation'; 
+import { useRouter } from 'next/navigation';
 import { getAuth } from 'firebase/auth'; // ID Token取得に必要
 import type { User } from '@/types/user';
 import AppShell from '@/components/common/AppShell';
@@ -20,7 +20,7 @@ const initialMembers: MemberForm[] = [
 ];
 
 export default function FamilyRegisterPage() {
-  const router = useRouter(); 
+  const router = useRouter();
 
   const [groupName, setGroupName] = useState('');
   // 初期値もコピーして入れる（安全）
@@ -127,24 +127,26 @@ export default function FamilyRegisterPage() {
     <ProtectedRoute>
       <div className="home-bg">
         <AppShell>
-          <div className="flex min-h-[calc(100vh-80px)] items-center justify-center p-4">
+          <div className="flex min-h-[calc(100vh-80px)] flex-col items-center p-4">
             {showSuccess && (
-              <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
+              <div className="fixed top-4 left-1/2 z-50 w-full max-w-md -translate-x-1/2 transform px-4">
                 <SuccessAlert
                   message="家族登録に成功しました！"
                   onClose={() => setShowSuccess(false)}
                 />
               </div>
             )}
-            <div className="mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-              <div className="text-center">
-                <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-                  家族を登録しよう！
-                </h1>
-              </div>
 
+            {/* タイトル（白枠の外 / dashboardの「達成しよう！」と同じサイズ&色） */}
+            <div className="text-center pt-6">
+              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">
+                家族を登録しよう！
+              </h1>
+            </div>
+
+            <div className="mt-6 mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
               {/* グループ名 */}
-              <div className="mt-8 flex items-center gap-4">
+              <div className="mt-2 flex items-center gap-4">
                 <label className="w-24 shrink-0 text-sm font-medium text-gray-700">
                   グループ名
                 </label>
@@ -210,7 +212,7 @@ export default function FamilyRegisterPage() {
                             className="h-5 w-5 rounded-full border border-gray-200"
                             style={{ backgroundColor: m.color }}
                             aria-label={`color ${m.color}`}
-                          />                          
+                          />
                         </div>
                       </div>
                     </div>
@@ -231,7 +233,7 @@ export default function FamilyRegisterPage() {
                   type="button"
                   onClick={onSubmit}
                   disabled={submitting}
-                  className="w-full rounded-md bg-[#2FA4B9] px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-md bg-[#2FA4B9] px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? '登録中...' : '登録する'}
                 </button>
