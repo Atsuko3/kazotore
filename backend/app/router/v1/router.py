@@ -16,5 +16,5 @@ router.include_router(calendar_router, tags=["calendar"])
 router.include_router(family_router, tags=["families"])
 router.include_router(user_router, tags=["users"])
 router.include_router(activity_summary_router, tags=["activity-summary"])
-router.include_router(ai_message_router, tags=["ai-messages"])
+router.include_router(ai_message_router, tags=["ai-message"])
 
