@@ -151,6 +151,7 @@ export default function FamilyRegisterPage() {
                 <input
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
+                  placeholder="かぞトレファミリー"
                   className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
@@ -201,7 +202,7 @@ export default function FamilyRegisterPage() {
                       {/* 色は固定（表示のみ・編集不可） */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600">
-                          カラー
+                          あなたのカラー
                         </label>
 
                         <div className="mt-1 flex items-center gap-3 rounded-md border border-gray-300 px-3 py-2">
@@ -230,7 +231,7 @@ export default function FamilyRegisterPage() {
                   type="button"
                   onClick={onSubmit}
                   disabled={submitting}
-                  className="w-full rounded-md bg-slate-700 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-md bg-[#2FA4B9] px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? '登録中...' : '登録する'}
                 </button>
