@@ -144,7 +144,7 @@ export default function FamilyRegisterPage() {
               </h1>
             </div>
 
-            <div className="mt-6 mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+            <div className="mt-10 mx-auto w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
               {/* グループ名 */}
               <div className="mt-2 flex items-center gap-4">
                 <label className="w-24 shrink-0 text-sm font-medium text-gray-700">
@@ -170,7 +170,7 @@ export default function FamilyRegisterPage() {
                     }`}
                   >
                     <h2 className="text-sm font-semibold text-gray-800">
-                      メンバー{idx + 1}
+                      {idx === 0 ? 'メンバー1（ログインユーザー）' : `メンバー${idx + 1}`}
                     </h2>
 
                     <div className="mt-3 grid grid-cols-3 gap-4">
