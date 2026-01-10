@@ -1,29 +1,38 @@
 // UI-005：運動メニューの参考資料・運動記録
 'use client';
 
-import { Suspense, useEffect, useState } from 'react'; // useEffect, useStateを追加
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation'; 
 import ActivityRecordForm from '@/components/activity/ActivityRecordForm';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import ActivityMenuText from '@/components/activity/ActivityMenuText';
 import AppShell from '@/components/common/AppShell';
 import type { User } from "@/types";
-
-// ✅ 認証関連の便利な関数をインポート
 import { getCurrentToken } from '@/lib/firebase/auth';
 
 // クエリパラメータを取得する内側のコンポーネント
 function ActivityContent() {
-  // --- 1. 日付取得ロジック (既存) ---
   const searchParams = useSearchParams();
-  const selectedDate = searchParams.get('date') || new Date().toISOString().slice(0, 10);
-  console.log("URLから取得した日付:", selectedDate);
+  // 1. 日付取得・変換ロジック　日本時間YYYY-MM-DD 
+  const todayJST = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
 
-  // --- 2. ユーザー一覧を保持するState (新規) ---
+  // URLに日付があればそれを使用、なければ今日の日付を使用（DB送信用）
+  const selectedDate = searchParams.get('date') || todayJST;
+
+  // 画面表示用にフォーマット（YYYY/MM/DD (曜)）
+  const displayDate = new Date(selectedDate).toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short', // 'short' で (月) のような形式
+    timeZone: 'Asia/Tokyo'
+  });
+
+  // 2. ユーザー一覧を保持するState
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // --- 3. APIから家族データを取得する処理 (新規) ---
+  // 3. APIから家族データを取得する処理
   useEffect(() => {
     const fetchFamilyMembers = async () => {
       try {
@@ -68,9 +77,9 @@ function ActivityContent() {
       {/*タイトル・説明*/}
       <div>
         <h1 className="text-center text-2xl font-bold text-gray-800">
-          {selectedDate === new Date().toISOString().slice(0, 10) 
+          {selectedDate === todayJST
             ? "今日の運動のポイントを記録しよう！" 
-            : `${selectedDate} の運動を記録中`}
+            : `${displayDate} の運動を記録中`}
         </h1>
       </div>
 
@@ -79,9 +88,7 @@ function ActivityContent() {
         <ActivityMenuText />
       </div>
 
-      {/* ローディング中はメッセージを表示し、
-        完了したら本物のデータを ActivityRecordForm に渡す
-      */}
+      {/* ローディング中はメッセージを表示し、完了したら本物のデータを ActivityRecordForm に渡す*/}
       {loading ? (
         <div className="p-4 text-center text-sm text-gray-500">
           メンバー情報を読み込み中...
