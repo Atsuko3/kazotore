@@ -3,7 +3,7 @@
 'use client';
 console.log('ActivityRecordForm RENDERED');
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PointSelector from './PointSelector';
 import { Button } from '@/components/common/Button';
 import type { User, Activity } from '@/types';
@@ -15,7 +15,7 @@ type RecordState = {
   activityId?: number; // DBのactivity.id
 };
 
-//props：家族メンバー一覧
+// props：家族メンバー一覧
 type ActivityRecordFormProps = {
   users: User[];
   date: string;
@@ -27,6 +27,44 @@ export default function ActivityRecordForm({
   date,
 }: ActivityRecordFormProps) {
   const [records, setRecords] = useState<Record<string, RecordState>>({});
+
+// コンポーネント読み込み時（または日付変更時）に既存の記録を取得する
+  useEffect(() => {
+    const fetchExistingRecords = async () => {
+      try {
+        const token = await getCurrentToken();
+        // 指定した日付の全記録を取得するAPIを叩く
+        // users/membersのレスポンスに運動記録が含まれていない場合、ここで日付指定で取得します
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activity?date=${date}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+
+        if (res.ok) {
+          const data: Activity[] = await res.json();
+          console.log("DBから取得したデータ:", data);
+          // 取得したデータをrecordsステートにマッピング
+          const initialRecords: Record<string, RecordState> = {};
+          data.forEach((act) => {
+            if (act.user_id) {
+              initialRecords[act.user_id] = {
+                point: act.point,
+                activityId: act.id, // ここでactivityIdがセットされるので削除が可能になる
+              };
+            }
+          });
+          setRecords(initialRecords);
+        }
+      } catch (error) {
+        console.error("既存記録の取得失敗:", error);
+      }
+    };
+
+    if (users.length > 0) {
+      fetchExistingRecords();
+    }
+  }, [date, users]); // 日付やユーザー一覧が変わったら再取得
 
   if (!users || users.length === 0) {
     return <div className="p-4 text-center text-gray-500">表示できるメンバーがいません</div>;
@@ -63,7 +101,7 @@ export default function ActivityRecordForm({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`, // トークン追加
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(activity),
       });
@@ -83,33 +121,6 @@ export default function ActivityRecordForm({
     }
   };
 
-  // 更新（PUT /api/activity/{id}）更新機能を単独で使いたい時用に残しておきます。
-  // const handleUpdate = async (userId: string) => {
-  //   const record = records[userId];
-  //   if (!record?.activityId || !record.point) {
-  //     alert('更新できる記録がありません');
-  //     return;
-  //   }
-
-  //   const res = await fetch( `${process.env.NEXT_PUBLIC_API_URL}/api/activity/${record.activityId}`, {
-  //     method: 'PUT',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //     body: JSON.stringify({
-  //       point: record.point,
-  //     }),
-  //   });
-
-  //   if (!res.ok) {
-  //     alert('更新に失敗しました');
-  //     return;
-  //   }
-
-  //   alert('運動記録を更新しました！');
-  // };
-
-
   // 削除（DELETE /api/activity/{id}）
   const handleDelete = async (userId: string) => {
     const activityId = records[userId]?.activityId;
@@ -117,18 +128,20 @@ export default function ActivityRecordForm({
       alert('削除できる記録がありません');
       return;
     }
+  if (!confirm('この記録を削除してもよろしいですか？')) return;
 
     try {
-      const token = await getCurrentToken(); // トークン取得
+      const token = await getCurrentToken();
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activity/${activityId}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${token}`, // トークン追加
+          'Authorization': `Bearer ${token}`,
         },
       });
 
       if (!res.ok) throw new Error('削除に失敗しました');
 
+      // ステートを更新して画面から選択状態を消す
       setRecords((prev) => {
         const next = { ...prev };
         delete next[userId];
@@ -169,7 +182,7 @@ export default function ActivityRecordForm({
               onChange={(point) => handlePointChange(user.id, point)}
             />
 
-            {/* ボタン（左から：削除 → 更新 → 記録） */}
+            {/* ボタン */}
             <div className="flex gap-2">
               <Button
                 size="sm"
@@ -181,17 +194,9 @@ export default function ActivityRecordForm({
 
               <Button
                 size="sm"
-                color="dark"
                 onClick={() => handleSave(user.id)}
               >
-                更新
-              </Button>
-
-              <Button
-                size="sm"
-                onClick={() => handleSave(user.id)}
-              >
-                記録
+                記録・更新
               </Button>
             </div>
           </div>
