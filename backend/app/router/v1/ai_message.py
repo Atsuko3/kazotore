@@ -14,10 +14,12 @@ async def get_ai_message(
     current_user_uid: str = Depends(get_current_user_uid),
     db: Session = Depends(get_db)
 ):
-    
+    print('AIメッセージ取得エンドポイント呼び出し...')
+
     result = generate_ai_message(
         current_user_uid= current_user_uid,
         db= db
     )
-    
+
+    print('AIレスポンス返却...')
     return result
