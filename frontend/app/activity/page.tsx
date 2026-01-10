@@ -2,22 +2,24 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react'; // useEffect, useStateを追加
-import { useSearchParams } from 'next/navigation'; 
+import { useSearchParams } from 'next/navigation';
 import ActivityRecordForm from '@/components/activity/ActivityRecordForm';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import ActivityMenuText from '@/components/activity/ActivityMenuText';
 import AppShell from '@/components/common/AppShell';
-import type { User } from "@/types";
+import type { User } from '@/types';
 
 // ✅ 認証関連の便利な関数をインポート
 import { getCurrentToken } from '@/lib/firebase/auth';
+import AIMessageCard from '@/components/ai_message/AI_message';
 
 // クエリパラメータを取得する内側のコンポーネント
 function ActivityContent() {
   // --- 1. 日付取得ロジック (既存) ---
   const searchParams = useSearchParams();
-  const selectedDate = searchParams.get('date') || new Date().toISOString().slice(0, 10);
-  console.log("URLから取得した日付:", selectedDate);
+  const selectedDate =
+    searchParams.get('date') || new Date().toISOString().slice(0, 10);
+  console.log('URLから取得した日付:', selectedDate);
 
   // --- 2. ユーザー一覧を保持するState (新規) ---
   const [users, setUsers] = useState<User[]>([]);
@@ -31,30 +33,35 @@ function ActivityContent() {
 
         // JWTトークンを取得
         const token = await getCurrentToken();
-        
+
         if (!token) {
-          console.warn("ログインユーザーが見つからないため、取得をスキップしました");
+          console.warn(
+            'ログインユーザーが見つからないため、取得をスキップしました'
+          );
           return;
         }
 
         // バックエンドAPIを叩く
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/members`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        });
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/users/members`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
 
         if (res.ok) {
           const data = await res.json();
-          console.log("取得した家族メンバー:", data);
+          console.log('取得した家族メンバー:', data);
           setUsers(data); // Stateにセット
         } else {
-          console.error("家族メンバーの取得に失敗しました:", res.status);
+          console.error('家族メンバーの取得に失敗しました:', res.status);
         }
       } catch (error) {
-        console.error("API通信エラー:", error);
+        console.error('API通信エラー:', error);
       } finally {
         setLoading(false);
       }
@@ -68,8 +75,8 @@ function ActivityContent() {
       {/*タイトル・説明*/}
       <div>
         <h1 className="text-center text-2xl font-bold text-gray-800">
-          {selectedDate === new Date().toISOString().slice(0, 10) 
-            ? "今日の運動のポイントを記録しよう！" 
+          {selectedDate === new Date().toISOString().slice(0, 10)
+            ? '今日の運動のポイントを記録しよう！'
             : `${selectedDate} の運動を記録中`}
         </h1>
       </div>
@@ -77,6 +84,10 @@ function ActivityContent() {
       {/*運動メニュー表示エリア*/}
       <div className="rounded border p-3 text-sm text-gray-500">
         <ActivityMenuText />
+      </div>
+
+      <div className="border-t pt-4">
+        <AIMessageCard />
       </div>
 
       {/* ローディング中はメッセージを表示し、
