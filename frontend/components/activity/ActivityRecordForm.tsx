@@ -236,27 +236,27 @@ export default function ActivityRecordForm({
         })}
         {/* ボタンに関する補足説明 */}
         <div className="mt-8 border-t border-gray-100 pt-6">
-        <div className="space-y-5">
-          <div className="flex items-start gap-3">
-            <span className="inline-block shrink-0 w-20 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 text-center">
-              記録・更新
-            </span>
-            <p className="text-xs leading-relaxed text-gray-500">
-              選択したポイントでその日の運動を記録します<br />
-              既に記録がある場合は新しい内容で上書きされます
-            </p>
-          </div>
+          <div className="space-y-5">
+            <div className="flex items-start gap-3">
+              <span className="inline-block shrink-0 w-20 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500 text-center">
+                記録・更新
+              </span>
+              <p className="text-xs leading-relaxed text-gray-500">
+                選択したポイントでその日の運動を記録します<br />
+                既に記録がある場合は新しい内容で上書きされます
+              </p>
+            </div>
           
-          <div className="flex items-start gap-3">
-            <span className="inline-block shrink-0 w-20 rounded bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500 text-center">
-              削除
-            </span>
-            <p className="text-xs leading-relaxed text-gray-500">
-              保存されているその日の運動記録を取り消します
-            </p>
+            <div className="flex items-start gap-3">
+              <span className="inline-block shrink-0 w-20 rounded bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500 text-center">
+                削除
+              </span>
+              <p className="text-xs leading-relaxed text-gray-500">
+                保存されているその日の運動記録を取り消します
+              </p>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </>  
   );
