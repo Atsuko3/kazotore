@@ -165,16 +165,16 @@ export default function ActivityRecordForm({
         return (
           <div
             key={user.id}
-            className="flex items-center gap-3 rounded border bg-white p-4 py-6 shadow-sm"
+            className="flex items-center gap-4 rounded-md border border-gray-200 bg-white p-3"
           >
             {/* 色付き丸アイコン */}
             <div
-              className="h-8 w-8 rounded-full"
+              className="h-8 w-8 shrink-0 rounded-full border border-gray-200"
               style={{ backgroundColor: user.color }}
             />
 
             {/* ユーザー名 */}
-            <div className="w-24 text-sm font-medium">{user.name}</div>
+            <div className="w-24 text-sm font-semibold text-gray-800">{user.name}</div>
 
             {/* ポイント選択 */}
             <PointSelector
@@ -183,7 +183,7 @@ export default function ActivityRecordForm({
             />
 
             {/* ボタン */}
-            <div className="flex gap-2">
+            <div className="ml-auto flex gap-2">
               <Button
                 size="sm"
                 color="gray"
