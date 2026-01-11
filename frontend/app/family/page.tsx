@@ -142,9 +142,12 @@ export default function FamilyRegisterPage() {
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">
                 家族を登録しよう！ 👨‍👩‍👧
               </h1>
+              <p className="text-gray-500 mt-2 text-sm md:text-base font-medium">
+                家族メンバーを登録して、ポイントチャレンジを始めましょう
+              </p>
             </div>
 
-            <div className="mt-12 w-full rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+            <div className="mt-6 w-full rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
               {/* グループ名 */}
               <div className="mt-2 flex items-center gap-4">
                 <label className="w-24 shrink-0 text-sm font-medium text-gray-700">
