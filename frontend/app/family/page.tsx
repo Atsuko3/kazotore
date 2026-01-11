@@ -60,8 +60,9 @@ export default function FamilyRegisterPage() {
       }
       const token = await fbUser.getIdToken(false);
 
-      const apiBase =
-        process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000';
+      const apiBase = process.env.NEXT_PUBLIC_API_URL;
+      if (!apiBase) throw new Error('NEXT_PUBLIC_API_URL is not set');
+        
 
       // 共通ヘッダー（★Authorization追加）
       const headers: HeadersInit = {
