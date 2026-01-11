@@ -53,7 +53,7 @@ export default function ActivityMenuText() {
       <summary
         className="cursor-pointer select-none text-base font-semibold text-slate-800 px-4 py-3 bg-amber-50/10 hover:bg-amber-100/20"
       >
-        ポイント別の運動メニューを確認する
+        ポイント別の運動メニューを表示
       </summary>
 
       <div className="mt-2 space-y-1 px-4 md:px-8 text-base text-slate-900">
