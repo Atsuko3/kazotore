@@ -93,7 +93,7 @@ export default function LoginForm() {
               src="/images/logo-top.png"
               alt="かぞトレ"
               width={180}
-              height={158}
+              height={140}
               priority
             />
           </figure>
