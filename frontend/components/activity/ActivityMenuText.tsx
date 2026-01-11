@@ -12,8 +12,12 @@ export default function ActivityMenuText() {
     const fetchMenus = async () => {
       try {
         setError(null);
-        const res = await fetch('http://localhost:8000/api/activity-menus');
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+        if (!baseUrl) throw new Error('NEXT_PUBLIC_API_URL が未設定です');
+
+        const res = await fetch(`${baseUrl}/api/activity-menus`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         const json: ActivityMenuByPoint[] = await res.json();
         setData(json);
       } catch (e) {
