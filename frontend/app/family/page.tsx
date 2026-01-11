@@ -140,7 +140,7 @@ export default function FamilyRegisterPage() {
             {/* タイトル */}
             <div className="text-center pt-6">
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">
-                家族を登録しよう！
+                家族を登録しよう！ 🧑‍🤝‍🧑
               </h1>
             </div>
 
