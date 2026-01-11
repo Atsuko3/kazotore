@@ -62,7 +62,6 @@ export default function FamilyRegisterPage() {
 
       const apiBase = process.env.NEXT_PUBLIC_API_URL;
       if (!apiBase) throw new Error('NEXT_PUBLIC_API_URL is not set');
-        
 
       // 共通ヘッダー（★Authorization追加）
       const headers: HeadersInit = {
@@ -128,9 +127,7 @@ export default function FamilyRegisterPage() {
     <ProtectedRoute>
       <div className="home-bg">
         <AppShell>
-          {/* CHANGED: Dashboardと同じ「コンテナ」にして、タイトルの高さ（pt-6の基準）を揃える */}
-          {/* 変更前: className="flex min-h-[calc(100vh-80px)] flex-col items-center p-4" */}
-          <div className="p-4 max-w-4xl mx-auto space-y-2">
+          <div className="p-4 pb-10 max-w-4xl mx-auto space-y-2">
             {showSuccess && (
               <div className="fixed top-4 left-1/2 z-50 w-full max-w-md -translate-x-1/2 transform px-4">
                 <SuccessAlert
@@ -140,18 +137,14 @@ export default function FamilyRegisterPage() {
               </div>
             )}
 
-            {/* タイトル（白枠の外 / dashboardの「達成しよう！」と同じサイズ&色） */}
-            {/* NOTE: この「text-center pt-6」ブロックはDashboardと同じなので位置が一致する */}
+            {/* タイトル */}
             <div className="text-center pt-6">
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">
                 家族を登録しよう！
               </h1>
             </div>
 
-            {/* PC/タブレットでも読みやすい幅に（max-w-3xl→コンテナ側max-w-4xlに合わせる）
-               ※見た目はほぼ維持しつつ、横に広がり過ぎないようにmx-autoとmax-w-3xlを外す */}
-            {/* 変更前: className="mt-10 mx-auto w-full max-w-3xl ... p-8" */}
-            <div className="mt-10 w-full rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+            <div className="mt-12 w-full rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
               {/* グループ名 */}
               <div className="mt-2 flex items-center gap-4">
                 <label className="w-24 shrink-0 text-sm font-medium text-gray-700">
@@ -182,9 +175,6 @@ export default function FamilyRegisterPage() {
                         : `メンバー${idx + 1}`}
                     </h2>
 
-                    {/* タブレット/PCで崩れにくく（3列固定→段階的に変化）
-                       ※見た目は「PCでは3列」のまま、狭い幅だけ安全にする */}
-                    {/* 変更前: className="mt-3 grid grid-cols-3 gap-4" */}
                     <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                       <div>
                         <label className="block text-xs font-medium text-gray-600">
