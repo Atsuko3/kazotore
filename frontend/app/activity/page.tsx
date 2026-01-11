@@ -74,7 +74,7 @@ function ActivityContent() {
 
   return (
     <div className="mx-auto max-w-4xl p-4 space-y-6">
-      {/*タイトル・説明:HOME画面のタイトルに合わせる*/}
+      {/* タイトル・説明 */}
       <div className="text-center pt-6">
         <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
           <span style={{ color: '#FA6A6A' }}>
@@ -84,31 +84,31 @@ function ActivityContent() {
           </span>
           <br className="md:hidden" />
           <span className="inline-flex items-center ml-2 text-gray-700">
-            記録しよう！🏃
+            記録しよう🏃
           </span>  
         </h1>
         <p className="text-gray-500 mt-2 text-sm md:text-base font-medium">
-          1日1回 運動メニューに応じたポイントを記録して ポイントを貯めよう
+          1日1回 運動メニューに応じたポイントを記録して ポイントを貯めましょう
         </p>
       </div>
 
-      {/* 2. メインカード（メニューとフォームをひとまとめに） */}
+      {/* メインカード（メニューとフォームをひとまとめに）*/}
       <div className="mx-auto w-full rounded-xl border border-gray-200 bg-white p-6 md:p-8 shadow-sm space-y-8">
 
-        {/*運動メニュー表示エリア*/}
+        {/* 運動メニュー表示エリア */}
         <section className="rounded-xl border border-gray-200 bg-white p-6">
           <h2 className="mb-2 text-base text-gray-500">
             運動メニューの確認
           </h2>
           <p className="mb-2 text-sm text-gray-400">
-            ※ 複数の運動メニューに取り組んだときは 合計ポイントを記録しよう
+            ※ 複数の運動メニューに取り組んだときは 合計ポイントを記録しましょう
           </p>
           <div className="text-sm text-gray-600 leading-relaxed">
             <ActivityMenuText />
           </div>
         </section>
 
-        {/* 記録フォームエリア*/}
+        {/* 記録フォームエリア */}
         <section className="rounded-xl border border-gray-200 bg-white p-6 md:p-8">
           <h2 className="mb-2 text-base text-gray-500">
             メンバーごとの記録
