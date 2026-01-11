@@ -47,16 +47,16 @@ export default function ActivityMenuText() {
   return (
     //開閉できる折りたたみUI
     <details
-      className="text-sm rounded-xl border border-amber-200/70 bg-amber-50/30 shadow-sm"
+      className="mx-auto w-full max-w-3xl text-sm rounded-xl border border-amber-200/70 bg-amber-50/30 shadow-sm"
       // 変更：運動メニュー表と同じ「黄色カード＋角丸＋枠」に
     >
       <summary
-        className="cursor-pointer select-none text-[15px] font-semibold text-slate-800 px-4 py-3 bg-amber-50/10 hover:bg-amber-100/20"
+        className="cursor-pointer select-none text-base font-semibold text-slate-800 px-4 py-3 bg-amber-50/10 hover:bg-amber-100/20"
       >
         ポイント別の運動メニューを確認する
       </summary>
 
-      <div className="mt-2 space-y-1 pl-4 text-slate-900">
+      <div className="mt-2 space-y-1 px-4 md:px-8 text-base text-slate-900">
         {lines.map((l) => (
           <div key={l.point}>
             <span className="mr-1 w-6 text-center font-medium text-slate-900 inline-block">{l.point}</span>
