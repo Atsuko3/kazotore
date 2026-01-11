@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, FormEvent } from 'react';
 import { ValidationEmail, ValidationPassword } from '@/lib/utils/validation';
 import SuccessAlert from '../common/SuccessAlert';
+import Image from 'next/image';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -87,7 +88,15 @@ export default function LoginForm() {
       )}
       <div className="w-full max-w-sm mx-auto overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
         <div className="px-6 py-4">
-          <div className="flex justify-center mx-auto"></div>
+          <figure className="flex justify-center mb-7">
+            <Image
+              src="/images/logo-top.png"
+              alt="かぞトレ 家族のための運動習慣アプリ"
+              width={180}
+              height={158}
+              priority
+            />
+          </figure>
 
           <h3 className="mt-3 text-xl font-medium text-center text-gray-600 dark:text-gray-200">
             ログイン
@@ -104,8 +113,7 @@ export default function LoginForm() {
           )}
 
           <form onSubmit={handleLogin}>
-            <div className="mt-7"></div>
-            <div className="w-full mt-4">
+            <div className="w-full mt-5">
               <h3 className="text-gray-700">メールアドレス</h3>
               <input
                 id="email"
@@ -133,9 +141,8 @@ export default function LoginForm() {
                 aria-label="Password"
               />
             </div>
-            <div className="mt-12"></div>
 
-            <div className="flex items-center justify-between mt-4">
+            <div className="flex items-center justify-between mt-8">
               <button
                 type="submit"
                 disabled={loading}
