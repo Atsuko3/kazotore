@@ -143,7 +143,7 @@ export default function FamilyRegisterPage() {
                 家族を登録しよう👨‍👩‍👧
               </h1>
               <p className="text-gray-500 mt-2 text-sm md:text-base font-medium">
-                家族メンバーを登録して、ポイントチャレンジを始めましょう
+                家族メンバーを登録して ポイントチャレンジを始めましょう
               </p>
             </div>
 
