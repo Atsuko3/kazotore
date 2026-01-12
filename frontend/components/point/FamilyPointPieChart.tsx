@@ -163,7 +163,7 @@ export default function FamilyPointPieChart() {
     <div className="space-y-6 p-4">
       {/* 家族ポイント円グラフ */}
       {/* flex-col で縦並び、md:flex-row でPC時に横並び */}
-      <div className="rounded-xl bg-white p-6 md:p-8 shadow flex flex-col md:flex-row gap-6">
+      <div className="rounded-xl bg-white p-6 md:p-8 border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6">
         {/* 1つ目のブロック：スマホでは幅100%、PCでは50% */}
         <div className="w-full md:w-1/2">
           {/* 個人ポイント表示 */}
