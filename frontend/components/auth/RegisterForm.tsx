@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, FormEvent } from 'react';
 import { ValidationEmail, ValidationPassword } from '@/lib/utils/validation';
 import SuccessAlert from '../common/SuccessAlert';
+import Image from 'next/image';
 
 export default function RegisterForm() {
   const [email, setEmail] = useState('');
@@ -75,7 +76,18 @@ export default function RegisterForm() {
       )}
       <div className="w-full max-w-sm mx-auto overflow-hidden bg-white rounded-lg shadow-md dark:bg-gray-800">
         <div className="px-6 py-4">
-          <div className="flex justify-center mx-auto"></div>
+          <figure className="flex justify-center mb-1">
+            <Image
+              src="/images/logo-top.png"
+              alt="かぞトレ"
+              width={180}
+              height={140}
+              priority
+            />
+          </figure>
+          <p className="text-center text-[#2FA4B9] text-sm font-medium mb-4">
+            家族のための運動習慣アプリ
+          </p>
 
           <h3 className="mt-3 text-xl font-medium text-center text-gray-600 dark:text-gray-200">
             新規登録
@@ -123,9 +135,8 @@ export default function RegisterForm() {
                 disabled={loading}
               />
             </div>
-            <div className="mt-12"></div>
 
-            <div className="flex items-center justify-between mt-4">
+            <div className="flex items-center justify-between mt-8">
               <button
                 type="submit"
                 disabled={loading}

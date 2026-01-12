@@ -9,6 +9,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 
 import CalendarDay from '@/components/calendar/CalendarDay';
 import MonthSelector from '@/components/calendar/MonthSelector';
+import { getCurrentToken } from '@/lib/firebase/auth';
 import type { CalendarDayUser, CalendarApiResponse } from '@/types';
 
 export default function Calendar() {
@@ -23,23 +24,50 @@ export default function Calendar() {
   >({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // 認証エラーかどうか（再取得ボタン表示用）
+  const [authError, setAuthError] = useState(false);
 
-  // データ取得関数を定義
+  // カレンダー表示用データをAPIから取得する
   const fetchCalendarData = useCallback(async (year: number, month: number) => {
     const monthStr = `${year}-${String(month).padStart(2, '0')}`;
+
     setLoading(true);
     setError(null);
+    setAuthError(false);
+
     try {
+      // FirebaseのIDトークンを取得（他APIと共通処理）
+      const token = await getCurrentToken();
+      if (!token) {
+        setAuthError(true);
+        throw new Error('ログインセッションが切れました');
+      }
+
+      // カレンダーAPIを呼び出し
       const res = await fetch(
-        `http://localhost:8000/api/calendar?month=${monthStr}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/calendar?month=${monthStr}`,
         {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
           cache: 'no-store',
         }
       );
-      if (!res.ok) throw new Error(`サーバーエラー: ${res.status}`);
 
+      // 認証エラーは専用ハンドリング（再取得ボタン表示）
+      if (res.status === 401 || res.status === 403) {
+        setAuthError(true);
+        throw new Error('認証に失敗しました');
+      }
+
+      if (!res.ok) {
+        throw new Error(`サーバーエラー: ${res.status}`);
+      }
+
+      // レスポンスを日付ごとのMapに変換
       const data: CalendarApiResponse = await res.json();
       const map: Record<string, CalendarDayUser[]> = {};
+
       data.forEach((item) => {
         map[item.date] = item.users.map((u) => ({
           userId: u.user_id,
@@ -48,6 +76,7 @@ export default function Calendar() {
           point: u.point,
         }));
       });
+
       setDayUsersMap(map);
     } catch (e) {
       console.error('カレンダー取得失敗:', e);
@@ -69,8 +98,27 @@ export default function Calendar() {
     return `${y}-${m}-${d}`;
   };
 
-  if (error)
+  // 認証エラー時は再取得ボタンを表示（FamilyPointPieChartとUI統一）
+  if (authError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 gap-4">
+        <p className="text-sm text-gray-600">
+          認証に失敗しました。再ログインしてください。
+        </p>
+        <button
+          onClick={() => fetchCalendarData(currentYear, currentMonth)}
+          className="rounded-md bg-primary px-4 py-2 text-sm text-white hover:bg-primary/90"
+        >
+          再取得
+        </button>
+      </div>
+    );
+  }
+
+  // 通常エラー表示（認証以外）
+  if (error) {
     return <div className="p-10 text-red-500 text-center">エラー: {error}</div>;
+  }
 
   return (
     <div className="p-4">

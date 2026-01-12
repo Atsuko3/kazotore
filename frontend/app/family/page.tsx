@@ -2,6 +2,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation'; 
+import { getAuth } from 'firebase/auth'; // ID Token取得に必要
 import type { User } from '@/types/user';
 import AppShell from '@/components/common/AppShell';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
@@ -18,6 +20,8 @@ const initialMembers: MemberForm[] = [
 ];
 
 export default function FamilyRegisterPage() {
+  const router = useRouter(); 
+
   const [groupName, setGroupName] = useState('');
   // 初期値もコピーして入れる（安全）
   const [members, setMembers] = useState<MemberForm[]>(
@@ -48,17 +52,27 @@ export default function FamilyRegisterPage() {
 
     setSubmitting(true);
     try {
+      // ★追加：Firebase ID Token を取得
+      const auth = getAuth();
+      const fbUser = auth.currentUser;
+      if (!fbUser) {
+        throw new Error('ログイン情報が取得できません（Firebase user が null）');
+      }
+      const token = await fbUser.getIdToken(false);
+
       const apiBase =
         process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000';
+
+      // 共通ヘッダー（★Authorization追加）
+      const headers: HeadersInit = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      };
 
       // 1) family作成（グループ名）
       const familyRes = await fetch(`${apiBase}/api/families`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          // 認証を後で入れるならここ
-          // Authorization: `Bearer ${token}`,
-        },
+        headers,
         body: JSON.stringify({ name: groupName.trim() || null }),
       });
 
@@ -74,10 +88,7 @@ export default function FamilyRegisterPage() {
       for (const m of members) {
         const userRes = await fetch(`${apiBase}/api/users`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            // Authorization: `Bearer ${token}`,
-          },
+          headers,
           body: JSON.stringify({
             family_id: familyId,
             ...m, // name, birthday, color
@@ -91,11 +102,16 @@ export default function FamilyRegisterPage() {
       }
       console.log('✅ 家族登録が成功しました');
 
-      //家族登録済みか確認するために追加
-      localStorage.setItem('familyRegistered, true');
+      // 家族登録済みか確認するために追加
+      localStorage.setItem('familyRegistered', 'true');
       console.log('✅ 家族登録完了フラグ保存');
 
       setShowSuccess(true);
+
+      // 成功アラートを一瞬表示してから遷移（1秒後）
+      setTimeout(() => {
+        router.push('/dashboard');
+      }, 1000);
 
       setGroupName('');
       // リセットはコピーして戻す（参照使い回し回避）
@@ -115,7 +131,7 @@ export default function FamilyRegisterPage() {
             {showSuccess && (
               <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md px-4">
                 <SuccessAlert
-                  message="ログインに成功しました！"
+                  message="家族登録に成功しました！"
                   onClose={() => setShowSuccess(false)}
                 />
               </div>
@@ -193,10 +209,7 @@ export default function FamilyRegisterPage() {
                             className="h-5 w-5 rounded-full border border-gray-200"
                             style={{ backgroundColor: m.color }}
                             aria-label={`color ${m.color}`}
-                          />
-                          <span className="text-sm text-gray-700">
-                            {m.color}
-                          </span>
+                          />                          
                         </div>
                       </div>
                     </div>
