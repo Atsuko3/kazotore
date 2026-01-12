@@ -35,7 +35,7 @@ export default function ActivityMenuPage() {
       <div className="home-bg">
         <AppShell>
           <div className="mx-auto mt-6 max-w-5xl space-y-6 p-4 md:mt-8 md:p-6">
-            <h1 className="text-center text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">今日の運動を選ぼう📖</h1>
+            <h1 className="text-center text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">今日の運動を選ぼう🧘‍♀️</h1>
             <p className="mt-2 text-sm font-medium text-gray-500 md:text-base text-center">
               負荷の大きい運動ほど 高いポイントがゲットできます（詳しくはページ下部に記載）
             </p>
@@ -100,9 +100,9 @@ export default function ActivityMenuPage() {
             </div>
 
             {/* 厚労省リンク */}
-            <div className="pt-6 text-center text-xs text-gray-500">
+            <div className="text-left text-sm text-gray-600">
               <p className="mb-1">
-                ※ メッツについて詳しく知りたい方はこちら
+                ※ メッツをもっと詳しく知りたい方はこちら
               </p>
               <p>
                 参考資料：
