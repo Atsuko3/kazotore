@@ -11,6 +11,8 @@ import {
   Label,
 } from 'recharts';
 
+// 🔽 Firebase の auth インスタンスを直接インポート
+import { auth } from '@/lib/firebase/config';
 import { getCurrentToken } from '@/lib/firebase/auth';
 import type { ActivityPointSummary } from '@/types';
 import PointDisplay from './PointDisplay';
@@ -35,7 +37,15 @@ type RawActivitySummary = {
   just_achieved: boolean;
 };
 
-export default function FamilyPointPieChart() {
+type Props = {
+  onAuthError?: () => void;
+  onAuthSuccess?: () => void; // 👈 追加
+};
+
+export default function FamilyPointPieChart({
+  onAuthError,
+  onAuthSuccess,
+}: Props) {
   // frontend で使うのは camelCase に変換後の型のみ
   const [data, setData] = useState<ActivityPointSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,11 +55,30 @@ export default function FamilyPointPieChart() {
       setLoading(true);
       setError(null); // 再試行時にエラーをクリア
 
-      const token = await getCurrentToken();
+      // 🔽 修正：Firebase の初期化（Auth状態の確定）を待つプロミス
+      const token = await new Promise<string | null>((resolve) => {
+        // すでに準備ができていればすぐトークンを返す
+        if (auth.currentUser) {
+          auth.currentUser.getIdToken().then(resolve);
+          return;
+        }
+        // まだ準備中なら、準備ができた瞬間にトークンを返す
+        const unsubscribe = auth.onAuthStateChanged(async (user) => {
+          unsubscribe(); // 1回受け取ったら監視をやめる
+          if (user) {
+            const t = await user.getIdToken();
+            resolve(t);
+          } else {
+            resolve(null);
+          }
+        });
+        // 3秒経っても反応がなければ諦める
+        setTimeout(() => resolve(null), 3000);
+      });
+
       if (!token) {
-        throw new Error(
-          'ログインセッションが切れました。再ログインしてください。'
-        );
+        onAuthError?.(); // トークンが取れなければエラー通知
+        return;
       }
 
       const res = await fetch(
@@ -67,8 +96,9 @@ export default function FamilyPointPieChart() {
           await fetchSummary(true);
           return;
         }
-        // 2回目も401なら本当に認証エラー
-        throw new Error('認証に失敗しました。再ログインしてください。');
+        // 🔽 ここを変更
+        onAuthError?.();
+        return;
       }
 
       if (!res.ok) {
@@ -103,6 +133,9 @@ export default function FamilyPointPieChart() {
 
       // 変換後データを state に保存
       setData(converted);
+
+      // ✅ 認証成功を通知
+      onAuthSuccess?.();
     } catch (err) {
       console.error('Fetch error:', err);
       setError(
@@ -125,19 +158,19 @@ export default function FamilyPointPieChart() {
       </div>
     );
 
-  // エラー発生時（リトライボタン付き）
-  if (error)
-    return (
-      <div className="rounded-xl bg-red-50 p-6 text-center border border-red-200">
-        <p className="text-red-600 mb-4">{error}</p>
-        <button
-          onClick={() => fetchSummary()}
-          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
-        >
-          再試行する
-        </button>
-      </div>
-    );
+  // ❌ ここでUIを出していたが、Dashboardに任せるように変更
+  // if (error)
+  //   return (
+  //     <div className="rounded-xl bg-red-50 p-6 text-center border border-red-200">
+  //       <p className="text-red-600 mb-4">{error}</p>
+  //       <button
+  //         onClick={() => fetchSummary()}
+  //         className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+  //       >
+  //         再試行する
+  //       </button>
+  //     </div>
+  //   );
 
   if (!data) return null;
 
