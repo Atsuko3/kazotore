@@ -17,8 +17,10 @@ export default function MenuList({ data, columns = 3 }: Props) {
   const borderX = "border-amber-100"; // 縦線（列区切り）
 
   return (
-    <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border border-amber-200/70 bg-white shadow-sm">
-      <table className="w-full border-collapse text-sm leading-relaxed">
+    // 変更: overflow-hidden → overflow-x-auto（タブレット等で横が足りない時に横スクロールできる）
+    <div className="mx-auto w-full max-w-5xl overflow-x-auto rounded-xl border border-amber-200/70 bg-white shadow-sm">
+      {/* 変更: min-w-[720px] を追加（表が潰れすぎない最低幅を確保） */}
+      <table className="min-w-[720px] w-full border-collapse text-sm leading-relaxed">
         {/* ヘッダー */}
         <thead>
           <tr className="bg-amber-50/10 text-slate-600">
