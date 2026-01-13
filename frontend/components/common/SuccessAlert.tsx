@@ -16,17 +16,17 @@ type SuccessAlertProps = {
 
 export default function SuccessAlert({
   message = '新規登録が成功しました！',
-  color = 'green',
+  color = 'blue',
   textColor = 'text-white',
   onClose,
   autoClose = true,
   autoCloseDuration = 3000,
   icon = 'check',
 }: SuccessAlertProps) {
-  //autoCloseとautoColseDurationの実行
+  //autoCloseとautoCloseDurationの実行
   useEffect(() => {
     //自動で閉じない設定の場合は何もしない
-    if (!autoClose) {
+    if (!autoClose || !onClose) {
       return;
     }
     //指定時間後にonClose
@@ -42,6 +42,8 @@ export default function SuccessAlert({
   let bgClass = 'bg-blue-500';
   if (color === 'red') bgClass = 'bg-[#FA6A6A]';
   if (color === 'yellow') bgClass = 'bg-[#F2D97E]';
+  if (color === 'green') bgClass = 'bg-[#69D95F]';
+  if (color === 'blue') bgClass = 'bg-blue-500';
 
   const renderIcon = () => {
     if (icon === 'check') {
