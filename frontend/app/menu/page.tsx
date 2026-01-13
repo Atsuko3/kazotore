@@ -38,9 +38,12 @@ export default function ActivityMenuPage() {
       <div className="home-bg">
         <AppShell>
           <div className="mx-auto mt-6 max-w-5xl space-y-6 p-4 md:mt-8 md:p-6">
-            <h1 className="text-center text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">今日の運動を選ぼう🧘‍♀️</h1>
+            <h1 className="text-center text-2xl md:text-3xl font-extrabold tracking-tight text-gray-700">
+              今日の運動を選ぼう🧘‍♀️
+            </h1>
             <p className="mt-2 text-sm font-medium text-gray-500 md:text-base text-center">
-              負荷の大きい運動ほど 高いポイントがゲットできます（詳しくはページ下部に記載）
+              負荷の大きい運動ほど
+              高いポイントがゲットできます（詳しくはページ下部に記載）
             </p>
 
             {error && (
@@ -104,9 +107,7 @@ export default function ActivityMenuPage() {
 
             {/* 厚労省リンク */}
             <div className="text-left text-sm text-gray-600">
-              <p className="mb-1">
-                ※ メッツをもっと詳しく知りたい方はこちら
-              </p>
+              <p className="mb-1">※ メッツをもっと詳しく知りたい方はこちら</p>
               <p>
                 参考資料：
                 <a
@@ -122,16 +123,15 @@ export default function ActivityMenuPage() {
               <p className="mt-1">
                 メッツ表：
                 <a
-                href="https://kennet.mhlw.go.jp/tools/wp/wp-content/themes/targis_mhlw/pdf/mets.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-1 text-blue-600 underline hover:text-blue-800"
-              >
-                メッツ表（PDF）
+                  href="https://kennet.mhlw.go.jp/tools/wp/wp-content/themes/targis_mhlw/pdf/mets.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-1 text-blue-600 underline hover:text-blue-800"
+                >
+                  メッツ表（PDF）
                 </a>
               </p>
             </div>
-
           </div>
         </AppShell>
       </div>

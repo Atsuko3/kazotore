@@ -9,3 +9,4 @@ alembic==1.12.1
 cryptography==41.0.7
 
 firebase-admin==7.1.0
+openai==2.14.0

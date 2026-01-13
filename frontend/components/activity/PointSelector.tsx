@@ -15,7 +15,9 @@ export default function PointSelector({ value, onChange }: PointSelectorProps) {
       onChange={(e) => onChange(Number(e.target.value))} // selectのvalueは文字列なのでnumberに変換
     >
       {/* 未選択状態 */}
-      <option value="" disabled>運動ポイントを選択</option>
+      <option value="" disabled>
+        運動ポイントを選択
+      </option>
 
       {/* 1〜10ポイントを自動生成して▼の下に表示 */}
       {[...Array(10)].map((_, i) => (

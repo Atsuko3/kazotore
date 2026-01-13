@@ -29,7 +29,7 @@ export default function ActivityRecordForm({
 }: ActivityRecordFormProps) {
   const [records, setRecords] = useState<Record<string, RecordState>>({});
 
-// 通知管理用のStateを追加
+  // 通知管理用のStateを追加
   const [alert, setAlert] = useState<{
     show: boolean;
     message: string;
@@ -40,22 +40,25 @@ export default function ActivityRecordForm({
     color: 'green',
   });
 
-// コンポーネント読み込み時（または日付変更時）に既存の記録を取得する
+  // コンポーネント読み込み時（または日付変更時）に既存の記録を取得する
   useEffect(() => {
     const fetchExistingRecords = async () => {
       try {
         const token = await getCurrentToken();
         // 指定した日付の全記録を取得するAPIを叩く
         // users/membersのレスポンスに運動記録が含まれていない場合、ここで日付指定で取得する
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activity?date=${date}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/activity?date=${date}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
         if (res.ok) {
           const data: Activity[] = await res.json();
-          console.log("DBから取得したデータ:", data);
+          console.log('DBから取得したデータ:', data);
           // 取得したデータをrecordsステートにマッピング
           const initialRecords: Record<string, RecordState> = {};
           data.forEach((act) => {
@@ -69,7 +72,7 @@ export default function ActivityRecordForm({
           setRecords(initialRecords);
         }
       } catch (error) {
-        console.error("既存記録の取得失敗:", error);
+        console.error('既存記録の取得失敗:', error);
       }
     };
 
@@ -79,9 +82,13 @@ export default function ActivityRecordForm({
   }, [date, users]); // 日付やユーザー一覧が変わったら再取得
 
   if (!users || users.length === 0) {
-    return <div className="p-4 text-center text-gray-500">表示できるメンバーがいません</div>;
+    return (
+      <div className="p-4 text-center text-gray-500">
+        表示できるメンバーがいません
+      </div>
+    );
   }
-  
+
   // ポイントが選択されたとき
   const handlePointChange = (userId: string, point: number) => {
     setRecords((prev) => ({
@@ -97,10 +104,14 @@ export default function ActivityRecordForm({
   const handleSave = async (userId: string) => {
     const point = records[userId]?.point;
     if (!point) {
-      setAlert({ show: true, message: 'ポイントを選択してください', color: 'red' });
+      setAlert({
+        show: true,
+        message: 'ポイントを選択してください',
+        color: 'red',
+      });
       return;
     }
-  
+
     try {
       const token = await getCurrentToken();
       const activity: Activity = {
@@ -109,14 +120,17 @@ export default function ActivityRecordForm({
         date: date,
       };
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activity`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify(activity),
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/activity`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(activity),
+        }
+      );
 
       if (!res.ok) throw new Error('保存に失敗しました');
 
@@ -134,23 +148,29 @@ export default function ActivityRecordForm({
     }
   };
 
-
   // 削除（DELETE /api/activity/{id}）
   const handleDelete = async (userId: string) => {
     const activityId = records[userId]?.activityId;
     if (!activityId) {
-      setAlert({ show: true, message: '削除できる記録がありません', color: 'red' });
+      setAlert({
+        show: true,
+        message: '削除できる記録がありません',
+        color: 'red',
+      });
       return;
     }
 
     try {
       const token = await getCurrentToken();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/activity/${activityId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/activity/${activityId}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       if (!res.ok) throw new Error('削除に失敗しました');
 
@@ -168,7 +188,7 @@ export default function ActivityRecordForm({
     }
   };
 
-// UI
+  // UI
   return (
     <>
       {/* トースト通知の配置 */}
@@ -199,13 +219,13 @@ export default function ActivityRecordForm({
                   className="h-8 w-8 shrink-0 rounded-full border border-gray-200"
                   style={{ backgroundColor: user.color }}
                 />
-                
+
                 {/* ユーザー名 */}
                 <span className="text-sm font-bold text-gray-800 truncate">
-                {user.name}
+                  {user.name}
                 </span>
               </div>
-              
+
               {/* ポイント選択 */}
               <div className="shrink-0 w-28 md:w-48">
                 <PointSelector
@@ -224,10 +244,7 @@ export default function ActivityRecordForm({
                   削除
                 </Button>
 
-                <Button
-                  size="sm"
-                  onClick={() => handleSave(user.id)}
-                >
+                <Button size="sm" onClick={() => handleSave(user.id)}>
                   記録・更新
                 </Button>
               </div>
@@ -242,11 +259,12 @@ export default function ActivityRecordForm({
                 記録・更新
               </span>
               <p className="text-xs leading-relaxed text-gray-500">
-                選択したポイントでその日の運動を記録します<br />
+                選択したポイントでその日の運動を記録します
+                <br />
                 既に記録がある場合は新しい内容で上書きされます
               </p>
             </div>
-          
+
             <div className="flex items-start gap-3">
               <span className="inline-block shrink-0 w-20 rounded bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500 text-center">
                 削除
@@ -258,6 +276,6 @@ export default function ActivityRecordForm({
           </div>
         </div>
       </div>
-    </>  
+    </>
   );
 }

@@ -56,7 +56,9 @@ export default function FamilyRegisterPage() {
       const auth = getAuth();
       const fbUser = auth.currentUser;
       if (!fbUser) {
-        throw new Error('ログイン情報が取得できません（Firebase user が null）');
+        throw new Error(
+          'ログイン情報が取得できません（Firebase user が null）'
+        );
       }
       const token = await fbUser.getIdToken(false);
 
