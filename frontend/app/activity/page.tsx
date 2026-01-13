@@ -115,6 +115,10 @@ function ActivityContent() {
           </div>
         </section>
 
+        <div>
+          <AIMessageCard />
+        </div>
+
         {/* 記録フォームエリア */}
         <section className="rounded-xl border border-gray-200 bg-white p-6 md:p-8">
           <h2 className="mb-2 text-base text-gray-500">メンバーごとの記録</h2>
