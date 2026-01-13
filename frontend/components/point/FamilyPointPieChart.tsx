@@ -193,10 +193,10 @@ export default function FamilyPointPieChart({
   ];
 
   return (
-    <div className="space-y-6 p-4">
+    <div className="space-y-6">
       {/* 家族ポイント円グラフ */}
       {/* flex-col で縦並び、md:flex-row でPC時に横並び */}
-      <div className="rounded-xl bg-white p-6 md:p-8 border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6">
+      <div className="mt-6 w-full rounded-xl border border-gray-200 bg-white p-8 shadow-sm flex flex-col md:flex-row gap-10">
         {/* 1つ目のブロック：スマホでは幅100%、PCでは50% */}
         <div className="w-full md:w-1/2">
           {/* 個人ポイント表示 */}
@@ -204,8 +204,8 @@ export default function FamilyPointPieChart({
         </div>
 
         {/* 2つ目のブロック：スマホでは幅100%、PCでは50% */}
-        <div className="w-full md:w-1/2 flex flex-col items-center">
-          <p className="mb-2 text-base text-gray-500">
+        <div className="w-full md:w-1/2 flex flex-col">
+          <p className="mb-1 text-base text-gray-500">
             ポイント達成状況（{total}/{goal} pt）
           </p>
 

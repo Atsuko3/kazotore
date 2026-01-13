@@ -173,7 +173,7 @@ export default function Calendar({ onAuthError, onAuthSuccess }: Props) {
   }
 
   return (
-    <div className="pt-2 pl-4 pr-4 pb-4">
+    <div className="pt-2 pb-4">
       <MonthSelector
         year={currentYear}
         month={currentMonth}

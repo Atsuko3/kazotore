@@ -33,6 +33,9 @@ export default function PointDisplay({ members }: PointDisplayProps) {
           </li>
         ))}
       </ul>
+      <p className="mt-4 text-sm text-gray-400">
+        ※ 100ポイント達成後、超えた分は次に持ち越されます
+      </p>
     </>
   );
 }
