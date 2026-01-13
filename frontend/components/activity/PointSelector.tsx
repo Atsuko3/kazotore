@@ -10,12 +10,12 @@ type PointSelectorProps = {
 export default function PointSelector({ value, onChange }: PointSelectorProps) {
   return (
     <select
-      className="rounded border px-2 py-1 text-sm"
+      className="w-full max-w-[200px] rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white text-gray-700 transition-all"
       value={value ?? ''} // valueがundefinedの時は""
       onChange={(e) => onChange(Number(e.target.value))} // selectのvalueは文字列なのでnumberに変換
     >
       {/* 未選択状態 */}
-      <option value="">運動ポイントを選択</option>
+      <option value="" disabled>運動ポイントを選択</option>
 
       {/* 1〜10ポイントを自動生成して▼の下に表示 */}
       {[...Array(10)].map((_, i) => (
