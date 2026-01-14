@@ -2,17 +2,63 @@
 // UI-004：記録集計画面
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Calendar from '@/components/calendar/Calendar';
 import AppShell from '@/components/common/AppShell';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import AchievementPopup from '@/components/point/AchievementPopup';
 import FamilyPointPieChart from '@/components/point/FamilyPointPieChart';
 import { Button } from '@/components/common/Button';
+import { usePoints } from '@/lib/hooks/usePoints';
 
 const DashboardPage: React.FC = () => {
   const [authError, setAuthError] = React.useState(false);
   const authErrorTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+  const [showPopup, setShowPopup] = useState(false); // ポップアップ表示フラグ
+  const hasFetchedRef = useRef(false); // 重複実行を防ぐためのフラグ
+  const previousJustAchievedRef = useRef(false); // 前回の justAchieved 状態を保持
+  const { currentPoints, justAchieved, refetch } = usePoints(); // ポイント取得フック
+
+  useEffect(() => {
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('📊 justAchieved 変化検知');
+    console.log(`   前回: ${previousJustAchievedRef.current}`);
+    console.log(`   現在: ${justAchieved}`);
+    console.log(`   currentPoints: ${currentPoints}`);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+    if (!previousJustAchievedRef.current && justAchieved) {
+      console.log('justAchieved が false から true に変化');
+
+      const today = new Date().toDateString();
+      const lastShown = localStorage.getItem('popup_last_shown_date');
+
+      if (lastShown !== today) {
+        console.log('🥇100ポイント達成ポップアップを表示');
+
+        setTimeout(() => {
+          setShowPopup(true);
+        }, 0); // 次のイベントループで実行
+        localStorage.setItem('popup_last_shown_date', today);
+      } else {
+        console.log('今日はすでにポップアップを表示済みです。');
+      }
+    }
+    previousJustAchievedRef.current = justAchieved;
+  }, [justAchieved, currentPoints]);
+
+  // 初回マウント時にポイント取得（1回だけ）
+  useEffect(() => {
+    if (hasFetchedRef.current) {
+      console.log('すでにポイント取得済みのためスキップします...');
+      return; // すでに取得済みなら何もしない
+    }
+    console.log('ダッシュボード：マウント時ポイント取得');
+    hasFetchedRef.current = true;
+
+    refetch();
+  }, []);
+
   const handleAuthError = () => {
     // すでに表示 or タイマー中なら何もしない
 
@@ -35,6 +81,12 @@ const DashboardPage: React.FC = () => {
 
     // 🔽 ここが超重要
     setAuthError(false);
+  };
+
+  // ポップアップ閉じる用関数
+  const handleClose = () => {
+    console.log('✅ ポップアップを閉じました');
+    setShowPopup(false);
   };
 
   return (
@@ -86,7 +138,7 @@ const DashboardPage: React.FC = () => {
                   onAuthError={handleAuthError}
                   onAuthSuccess={clearAuthErrorTimer}
                 />
-                <AchievementPopup />
+                <AchievementPopup isOpen={showPopup} onClose={handleClose} />
               </>
             )}
           </div>
