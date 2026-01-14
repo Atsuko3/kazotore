@@ -6,15 +6,16 @@ interface UsePointsReturn {
   currentPoints: number;
   loading: boolean;
   error: string | null;
+  justAchieved: boolean;
   refetch: () => Promise<void>;
 }
 
 export function usePoints(): UsePointsReturn {
-  const [currentPoints, setCurrentPoints] = useState(0);
+  const [currentPoints, setCurrentPoints] = useState(0); // ← 初期値は0
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [justAchieved, setJustAchieved] = useState(false);
 
-  //ポイント取得関数
   const fetchActivitySummary = useCallback(async () => {
     try {
       setLoading(true);
@@ -27,14 +28,13 @@ export function usePoints(): UsePointsReturn {
         throw new Error('ログインが必要です');
       }
 
-      //fetch()でHTTPリクエストを送信　＊headersにJWTを含めて、誰がリクエストしたのかバックエンドで検証させる
       const response = await fetch(
         'http://localhost:8000/api/activity-summary',
         {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`, //*
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -45,9 +45,24 @@ export function usePoints(): UsePointsReturn {
       }
 
       const data = await response.json();
-      console.log('✅ ポイント取得成功:', data.total_points);
 
-      setCurrentPoints(data.total_points);
+      console.log('✅ API レスポンス:', data);
+      console.log('  - data.family:', data.family);
+      console.log(
+        '  - data.family.family_total_point:',
+        data.family?.family_total_point
+      );
+
+      if (data.family && typeof data.family.family_total_point === 'number') {
+        const points = data.family.family_total_point;
+        console.log(`✅ ポイント取得成功: ${points}`);
+        setCurrentPoints(points);
+        setJustAchieved(data.just_achieved || false);
+      } else {
+        console.error('❌ family_total_point が見つかりません');
+        console.error('   データ構造:', JSON.stringify(data, null, 2));
+        throw new Error('ポイントデータの取得に失敗しました');
+      }
     } catch (error) {
       console.error('❌ ポイント取得エラー:', error);
 
@@ -65,6 +80,7 @@ export function usePoints(): UsePointsReturn {
     currentPoints,
     loading,
     error,
+    justAchieved,
     refetch: fetchActivitySummary,
   };
 }
