@@ -24,10 +24,10 @@ export default function AchievementPopup({
   return (
     <>
       <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center px-4">
-        <div className="relative w-full max-w-sm px-6 pt-8 pb-6 overflow-hidden text-center bg-white rounded-2xl shadow-2xl">
+        <div className="relative w-full max-w-xl px-10 py-16 overflow-hidden text-center bg-white rounded-2xl shadow-2xl">
           <div className="mb-6 flex justify-center">
             <div className="bg-yellow-100 rounded-full p-6">
-              <FaMedal className="w-20 h-20 text-yellow-500" />
+              <FaMedal className="w-24 h-24 text-yellow-500" />
             </div>
           </div>
           <div className="mb-6">
