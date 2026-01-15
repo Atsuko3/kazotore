@@ -104,6 +104,10 @@ function ActivityContent() {
 
       {/* メインカード（メニューとフォームをひとまとめに）*/}
       <div className="mx-auto w-full rounded-xl border border-gray-200 bg-white p-6 md:p-8 shadow-sm space-y-8">
+        <div>
+          <AIMessageCard />
+        </div>
+
         {/* 運動メニュー表示エリア */}
         <section className="rounded-xl border border-gray-200 bg-white p-6">
           <h2 className="mb-2 text-base text-gray-500">運動メニューの確認</h2>
@@ -114,10 +118,6 @@ function ActivityContent() {
             <ActivityMenuText />
           </div>
         </section>
-
-        <div>
-          <AIMessageCard />
-        </div>
 
         {/* 記録フォームエリア */}
         <section className="rounded-xl border border-gray-200 bg-white p-6 md:p-8">
