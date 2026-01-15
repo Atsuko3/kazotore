@@ -1,12 +1,15 @@
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend # Dockerfileがあるディレクトリのパス
+      args:
+        - DEV=true
     container_name: fastapi_app
     ports:
-      - "8000:8000"
+      - '8000:8000'
     volumes:
       - ./backend:/app
-    environment:  
+    environment:
       - DATABASE_URL=mysql+pymysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE}
       - TZ=Asia/Tokyo
     env_file:
@@ -19,13 +22,13 @@ services:
     build: ./frontend
     container_name: nextjs_app
     ports:
-      - "3000:3000"
+      - '3000:3000'
     volumes:
       - ./frontend:/app
       - /app/node_modules
       - /app/.next
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000  
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
     command: npm run dev
 
   db:
@@ -36,7 +39,7 @@ services:
       - MYSQL_DATABASE=${MYSQL_DATABASE}
       - TZ=Asia/Tokyo
     ports:
-      - "3306:3306"
+      - '3306:3306'
     volumes:
       - db-data:/var/lib/mysql
 
