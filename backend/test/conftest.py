@@ -4,6 +4,7 @@ from sqlAlchemy import create_engine
 from sqlAlchemy.orm import sessionmaker
 from app.main import app
 from app.database import get_db, Base
+from datetime import datetime, date, timedelta
 
 # テスト用のデータベースURL
 SQLALCHEMY_DATABASE_URL = 'sqlite:///./test.db'
@@ -43,7 +44,7 @@ def client(db):
 
       app.dependency_overrides.clear() # 差し替えをクリア
 
-# テスト用のユーザデータ
+# テスト用のユーザデータ(新規登録APIのリクエストボディで使用)
 @pytest.fixture
 def test_user_data():
     return {
@@ -55,3 +56,32 @@ def test_user_data():
 @pytest.fixture
 def mock_firebase_token():
     return 'mocked_firebase_token-1234567890'
+
+# DBに保存されたテスト用ユーザとファミリーデータ(認証付きAPIのテストで使用)
+@pytest.fixture
+def setup_test_user_and_family(db, test_user_data):
+  from app.models.user import User
+  from app.models.family import Family
+  # テスト用家族の作成
+  test_family = Family(
+      id ='family_test_uuid',
+      name ='テスト家族',
+      last_reset_at = datetime.now() - timedelta(days=1)
+  )
+  db.add(test_family)
+  db.commit()
+  
+  # テスト用ユーザの作成
+  test_user = User(
+      id ='user_test_uuid',
+      firebase_uid = 'mocked_firebase_token-1234567890',
+      name = test_user_data['name'],
+      color = 'blue',
+      birthday = date(1999, 11, 11),
+      created_at = datetime.now()
+  )
+  db.add(test_user)
+  db.commit()
+
+  return{ 'user': test_user, 'family': test_family }
+      
