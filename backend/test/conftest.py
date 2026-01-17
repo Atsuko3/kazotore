@@ -62,7 +62,8 @@ def mock_firebase_token():
 def setup_test_user_and_family(db, test_user_data):
   from app.models.user import User
   from app.models.family import Family
-  # テスト用家族の作成
+  
+  # テスト用ファミリーの作成
   test_family = Family(
       id ='family_test_uuid',
       name ='テスト家族',
