@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: "sqlite:///./backend/test.db"
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+
     steps:
       # ステップ1: コードをチェックアウト
       - name: コードを取得
