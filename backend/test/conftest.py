@@ -17,7 +17,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # テスト用のdbの作成（@pytest.fixture: テスト関数に引数として渡せる）
 @pytest.fixture(scope="function")
-def test_db():
+def db():
   Base.metadata.create_all(bind=engine)  # テーブル作成
   db = SessionLocal()
   try:
@@ -35,7 +35,7 @@ def client(db):
     finally:
       pass
 
-    # get_db関数(本番用)をoverride_get_db関数(テスト用)に差し替え
+    # get_db関数(本番用)をoverride_get_test_db関数(テスト用)に差し替え
     app.dependency_overrides[get_db] = override_get_db
 
     # TestClientの生成してクライアントに渡す
@@ -75,6 +75,7 @@ def setup_test_user_and_family(db, test_user_data):
   # テスト用ユーザの作成
   test_user = User(
       id ='user_test_uuid',
+      family_id = test_family.id,
       firebase_uid = 'mocked_firebase_token-1234567890',
       name = test_user_data['name'],
       color = 'blue',
