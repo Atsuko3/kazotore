@@ -5,9 +5,9 @@ name: CI Tests
 # いつ実行する？
 on:
   push:
-    branches: [ main, develop ]
+  # 全てのブランチで実行
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main, develop]
 
 # 実行する処理
 jobs:
