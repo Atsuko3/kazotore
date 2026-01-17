@@ -5,16 +5,17 @@ name: CI Tests
 # いつ実行する？
 on:
   push:
-  # 全てのブランチで実行
+    branches: [ main, develop, feature/test/auth]
   pull_request:
-    branches: [ main, develop]
+    branches: [ main, develop,feature/test/auth]
 
 # 実行する処理
 jobs:
   backend-test:
     # どのOSで実行するか
     runs-on: ubuntu-latest
-    
+    env:
+      DATABASE_URL: "sqlite:///./backend/test.db"
     steps:
       # ステップ1: コードをチェックアウト
       - name: コードを取得
