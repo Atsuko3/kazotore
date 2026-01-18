@@ -1,0 +1,12 @@
+fastapi==0.115.0 
+uvicorn[standard]==0.24.0
+pymysql==1.1.0
+python-dotenv==1.0.0
+pydantic==2.12.5
+
+sqlalchemy==2.0.23
+alembic==1.12.1
+cryptography==41.0.7
+
+firebase-admin==7.1.0
+openai==2.14.0

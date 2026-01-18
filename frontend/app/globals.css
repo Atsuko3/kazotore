@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+
+/* ログイン */
+.login-bg {
+  background-image: url('/images/bg.png');
+  background-color: #fbdacb;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  padding-bottom: 18vw;
+}
+
+/* 新規登録 */
+.register-bg {
+  background-image: url('/images/bg.png');
+  background-color: #2fa4b9;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  padding-bottom: 18vw;
+}
+
+.input-area {
+  min-height: calc(100vh - 18vw);
+}
+
+/* 通常画面 */
+.home-bg {
+  min-height: 100vh;
+  background-image: url('/images/bg.png');
+  background-color: #f3fff8;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  padding-bottom: 18vw;
+}
+
+@media (max-width: 768px) {
+  .with-bg {
+    padding-bottom: 30vw;
+  }
+}
+
+/* FullCalendar 月表示用最低限スタイル */
+.fc {
+  background-color: #ffffff;
+  font-family: system-ui, sans-serif;
+}
+
+.fc .fc-toolbar-title {
+  font-weight: bold;
+}
+
+.fc .fc-daygrid-day {
+  border: 1px solid #e5e7eb; /* Tailwindのgray-200相当 */
+}
+
+.fc .fc-daygrid-day-number {
+  font-weight: bold;
+}
+
+.fc .fc-daygrid-event {
+  background-color: #3b82f6; /* Tailwindのblue-500 */
+  color: white;
+  border-radius: 0.25rem; /* rounded */
+  padding: 2px 4px;
+  font-size: 0.75rem;
+}
